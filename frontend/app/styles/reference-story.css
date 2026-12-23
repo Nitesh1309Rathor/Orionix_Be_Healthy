@@ -1,0 +1,256 @@
+.concern-section {
+  padding-top: 0;
+}
+.concern-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.concern-panel {
+  min-height: 230px;
+  display: flex;
+  align-items: center;
+  gap: 35px;
+  padding: 25px;
+  border: 1px solid #e3e8e2;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 3px 12px #123b350c;
+}
+.concern-panel > p {
+  color: #617a74;
+  font-size: 15px;
+}
+.concern-panel > p a {
+  color: #136859;
+  text-decoration: underline;
+}
+.concern-image {
+  width: 220px;
+  height: 190px;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 15px;
+  background: #e3f1e9;
+}
+.concern-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.concern-copy h3 {
+  margin-top: 8px;
+  font-size: 23px;
+  font-weight: 700;
+}
+.concern-copy p {
+  max-width: 540px;
+  margin-top: 8px;
+  color: #617a74;
+  font-size: 14px;
+}
+.concern-copy strong {
+  display: block;
+  margin-top: 14px;
+  font-size: 19px;
+}
+.concern-copy a {
+  margin-top: 16px;
+}
+@media (max-width: 650px) {
+  .concern-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 5px;
+  }
+  .concern-tabs .chip {
+    white-space: nowrap;
+  }
+  .concern-panel {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 18px;
+    padding: 16px;
+  }
+  .concern-image {
+    width: 100%;
+    height: 180px;
+  }
+  .concern-copy h3 {
+    font-size: 20px;
+  }
+}
+
+.cooling-banner {
+  position: relative;
+  min-height: 380px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  background: #123b38;
+  color: #fff;
+}
+.cooling-banner > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cooling-banner::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    #052f2ded 0%,
+    #052f2dc2 43%,
+    #052f2d10 100%
+  );
+  content: "";
+}
+.cooling-content {
+  position: relative;
+  z-index: 1;
+  padding-block: 70px;
+}
+.cooling-content h2 {
+  max-width: 540px;
+  font-size: clamp(32px, 4vw, 48px);
+  font-weight: 800;
+  line-height: 1.08;
+}
+.cooling-content p {
+  max-width: 440px;
+  margin: 16px 0 24px;
+  color: #e1f1ea;
+  font-size: 16px;
+}
+.materials-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.material-card {
+  overflow: hidden;
+  border: 1px solid #e4e9e2;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 3px 12px #123b350c;
+}
+.material-card img {
+  width: 100%;
+  height: 165px;
+  object-fit: cover;
+}
+.material-card div {
+  padding: 17px 19px;
+}
+.material-card h3 {
+  font-size: 16px;
+  font-weight: 700;
+}
+.material-card p {
+  margin-top: 5px;
+  color: #6c8179;
+  font-size: 13px;
+}
+.day-section {
+  background: #efede5;
+}
+.day-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr;
+  gap: 60px;
+}
+.day-grid h2 {
+  font-size: 30px;
+  font-weight: 700;
+}
+.day-grid > div:first-child > p {
+  max-width: 410px;
+  margin-top: 12px;
+  color: #5e756d;
+  font-size: 15px;
+}
+.day-timeline {
+  display: grid;
+  gap: 14px;
+  padding-left: 24px;
+  border-left: 2px solid #bdd7cb;
+}
+.day-timeline article {
+  position: relative;
+  padding: 20px;
+  border: 1px solid #e7ebe5;
+  border-radius: 17px;
+  background: #fff;
+}
+.day-timeline article::before {
+  position: absolute;
+  top: 24px;
+  left: -31px;
+  width: 12px;
+  height: 12px;
+  border: 2px solid #a3cbbc;
+  border-radius: 50%;
+  background: #efede5;
+  content: "";
+}
+.day-timeline span {
+  color: #52a58c;
+  font-size: 12px;
+  font-weight: 700;
+}
+.day-timeline h3 {
+  margin-top: 3px;
+  font-size: 19px;
+  font-weight: 700;
+}
+.day-timeline p {
+  margin-top: 5px;
+  color: #6b8077;
+  font-size: 14px;
+}
+@media (max-width: 650px) {
+  .cooling-banner {
+    min-height: 300px;
+  }
+  .cooling-banner::after {
+    background: linear-gradient(90deg, #052f2def, #052f2da8);
+  }
+  .cooling-content {
+    padding-block: 48px;
+  }
+  .cooling-content h2 {
+    font-size: 32px;
+  }
+  .cooling-content p {
+    font-size: 14px;
+  }
+  .materials-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .material-card img {
+    height: 115px;
+  }
+  .material-card div {
+    padding: 13px;
+  }
+  .material-card h3 {
+    font-size: 14px;
+  }
+  .material-card p {
+    font-size: 12px;
+  }
+  .day-grid {
+    grid-template-columns: 1fr;
+    gap: 25px;
+  }
+  .day-grid h2 {
+    font-size: 25px;
+  }
+}
+

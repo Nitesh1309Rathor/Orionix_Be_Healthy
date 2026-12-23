@@ -1,0 +1,58 @@
+/* Product category and concern filters */
+.shop-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(180px, 240px);
+  gap: 10px 20px;
+  align-items: start;
+}
+.shop-toolbar .filter-chips {
+  width: 100%;
+  gap: 7px;
+}
+.shop-toolbar .chip {
+  min-height: 40px;
+  padding: 8px 15px;
+}
+.shop-toolbar .concern-filters {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+.shop-toolbar .search-box {
+  grid-column: 2;
+  grid-row: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+}
+.shop-main .result-count {
+  margin: 22px 0 14px;
+}
+@media (max-width: 900px) {
+  .shop-toolbar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .shop-toolbar .concern-filters,
+  .shop-toolbar .search-box {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .shop-toolbar .search-box {
+    width: min(100%, 300px);
+  }
+}
+@media (max-width: 650px) {
+  .shop-toolbar .filter-chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+  .shop-toolbar .chip {
+    flex-shrink: 0;
+    min-height: 38px;
+    padding: 8px 13px;
+  }
+  .shop-toolbar .search-box {
+    width: 100%;
+  }
+}
+

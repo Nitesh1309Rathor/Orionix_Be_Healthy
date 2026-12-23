@@ -1,0 +1,137 @@
+/* Product catalogue pricing and details */
+.product-card {
+  display: flex;
+  flex-direction: column;
+}
+.product-card-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 16px;
+}
+.product-card-content h3 {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+.product-card-description {
+  margin-top: 9px;
+  color: #78837d;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.product-card-pack {
+  margin-top: 8px;
+  color: #234b43;
+  font-size: 13px;
+}
+.product-card-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: auto;
+  padding-top: 18px;
+}
+.product-stock {
+  color: #7d8d83;
+  font-size: 11px;
+}
+.price-row {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+  color: #073a36;
+}
+.price-row strong {
+  font-size: 17px;
+  font-weight: 800;
+}
+.price-row del {
+  color: #7b8580;
+  font-size: 13px;
+}
+.discount-badge {
+  padding: 3px 8px;
+  border-radius: 20px;
+  background: #e2f2eb;
+  color: #285b4e;
+  font-size: 11px;
+  font-weight: 700;
+}
+.detail-price .price-row strong {
+  font-size: 26px;
+}
+.detail-price .price-row del {
+  font-size: 15px;
+}
+.detail-price .discount-badge {
+  font-size: 12px;
+}
+.feature-list {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+.feature-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.feature-list svg {
+  flex-shrink: 0;
+  margin-top: 3px;
+  color: #3ca482;
+}
+.good-for-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.good-for-list li {
+  padding: 7px 13px;
+  border-radius: 20px;
+  background: #e5f3eb;
+  font-size: 12px;
+}
+.usage-list {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.usage-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 14px;
+}
+.usage-list li span {
+  display: grid;
+  width: 25px;
+  height: 25px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 50%;
+  background: #073a36;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+.detail-section .usage-note {
+  margin-top: 10px;
+  color: #77847c;
+  font-size: 13px;
+}
+

@@ -1,0 +1,107 @@
+import { Prisma } from "@prisma/client";
+import prisma from "../lib/prisma.js";
+import { CartError } from "./cart.service.js";
+import type { z } from "zod";
+import type { placeOrderSchema } from "../lib/order.schema.js";
+import { validateDeliveryAddress } from "../lib/address.schema.js";
+
+type PlaceOrder = z.infer<typeof placeOrderSchema>;
+const orderDetails = {
+  items: { include: { product: { select: { images: { take: 1, orderBy: { position: "asc" }, select: { url: true } } } } } },
+  payments: true,
+  shipments: true,
+} as const;
+
+async function transaction<T>(work: (tx: Prisma.TransactionClient) => Promise<T>): Promise<T> {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try { return await prisma.$transaction(work, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable }); }
+    catch (error) {
+      if (!(error instanceof Prisma.PrismaClientKnownRequestError) || !["P2034", "P2002"].includes(error.code) || attempt === 2) throw error;
+    }
+  }
+  throw new Error("Order transaction failed");
+}
+
+export async function placeCodOrder(userId: bigint, email: string, input: PlaceOrder) {
+  const orderNumber = `ORX-${input.requestId.toUpperCase()}`;
+  return transaction(async (tx) => {
+    const existing = await tx.order.findUnique({ where: { orderNumber }, include: orderDetails });
+    if (existing) {
+      if (existing.userId !== userId) throw new CartError(409, "Order request already used");
+      return existing;
+    }
+    const address = await tx.address.findFirst({ where: { id: BigInt(input.addressId), userId } });
+    if (!address) throw new CartError(404, "Delivery address not found");
+    const addressIssue = validateDeliveryAddress(address);
+    if (addressIssue) throw new CartError(400, `${addressIssue} Please add a correct delivery address.`);
+    const cart = await tx.cart.findUnique({ where: { userId }, include: { items: { include: { product: true }, orderBy: { productId: "asc" } } } });
+    if (!cart?.items.length) throw new CartError(400, "Your bag is empty");
+    if (cart.items.length !== input.items.length) throw new CartError(409, "Your bag changed. Please review checkout again.");
+    const expected = new Map(input.items.map((item) => [item.productId, item]));
+    let subtotal = 0;
+    for (const item of cart.items) {
+      const requested = expected.get(item.productId.toString());
+      if (!requested || requested.quantity !== item.quantity || requested.pricePaise !== item.product.pricePaise) throw new CartError(409, "Your bag or prices changed. Please review checkout again.");
+      if (!item.product.isActive || item.product.stock < item.quantity) throw new CartError(409, `Insufficient stock for ${item.product.name}`);
+      subtotal += item.quantity * item.product.pricePaise;
+      if (!Number.isSafeInteger(subtotal) || subtotal > 2147483647) throw new CartError(400, "Order total is too large");
+      const changed = await tx.product.updateMany({ where: { id: item.productId, isActive: true, stock: { gte: item.quantity }, pricePaise: item.product.pricePaise }, data: { stock: { decrement: item.quantity } } });
+      if (changed.count !== 1) throw new CartError(409, `Stock or price changed for ${item.product.name}. Please review checkout again.`);
+    }
+    const order = await tx.order.create({ data: {
+      orderNumber, userId, email, customerName: address.fullName, phone: address.phone,
+      shippingLine1: address.line1, shippingLine2: address.line2, shippingCity: address.city,
+      shippingState: address.state, shippingPostalCode: address.postalCode, shippingCountry: address.country,
+      status: "PENDING", paymentMethod: "COD", subtotalPaise: subtotal, shippingPaise: 0, discountPaise: 0, totalPaise: subtotal,
+      items: { create: cart.items.map((item) => ({ productId: item.productId, productName: item.product.name, productSku: item.product.sku, unitPricePaise: item.product.pricePaise, quantity: item.quantity })) },
+      payments: { create: { method: "COD", status: "PENDING", amountPaise: subtotal, currency: "INR" } },
+    }, include: orderDetails });
+    await tx.cartItem.deleteMany({ where: { cartId: cart.id } });
+    return order;
+  });
+}
+
+export function listCustomerOrders(userId: bigint) {
+  return prisma.order.findMany({ where: { userId }, include: orderDetails, orderBy: { createdAt: "desc" } });
+}
+export function getCustomerOrder(userId: bigint, orderNumber: string) {
+  return prisma.order.findFirst({ where: { userId, orderNumber }, include: orderDetails });
+}
+export function listAdminOrders() {
+  return prisma.order.findMany({ include: orderDetails, orderBy: { createdAt: "desc" } });
+}
+
+const nextStatuses: Record<string, string[]> = {
+  PENDING: ["CONFIRMED", "CANCELLED"], CONFIRMED: ["SHIPPED", "CANCELLED"],
+  PROCESSING: ["SHIPPED", "CANCELLED"], SHIPPED: ["DELIVERED"], DELIVERED: [], CANCELLED: [], RETURNED: [],
+};
+
+export function updateOrderStatus(orderNumber: string, status: string, customerId?: bigint) {
+  return transaction(async (tx) => {
+    const order = await tx.order.findUnique({ where: { orderNumber }, include: orderDetails });
+    if (!order || (customerId !== undefined && order.userId !== customerId)) throw new CartError(404, "Order not found");
+    if (customerId !== undefined && (status !== "CANCELLED" || order.paymentMethod !== "COD")) throw new CartError(409, "This order cannot be cancelled online");
+    if (order.status === status) return order;
+    if (!nextStatuses[order.status]?.includes(status)) throw new CartError(409, "This order status change is not allowed");
+    if (status === "CANCELLED") {
+      if (order.payments.some((payment) => payment.status === "PAID")) throw new CartError(409, "A paid order cannot be cancelled here");
+      for (const item of order.items) if (item.productId) await tx.product.update({ where: { id: item.productId }, data: { stock: { increment: item.quantity } } });
+      await tx.payment.updateMany({ where: { orderId: order.id, status: "PENDING" }, data: { status: "CANCELLED" } });
+    }
+    return tx.order.update({ where: { id: order.id }, data: { status: status as "CONFIRMED" | "PROCESSING" | "SHIPPED" | "DELIVERED" | "CANCELLED" }, include: orderDetails });
+  });
+}
+
+export function cancelCustomerOrder(userId: bigint, orderNumber: string) {
+  return updateOrderStatus(orderNumber, "CANCELLED", userId);
+}
+
+export function markCodPaid(orderNumber: string) {
+  return transaction(async (tx) => {
+    const order = await tx.order.findUnique({ where: { orderNumber }, include: orderDetails });
+    if (!order) throw new CartError(404, "Order not found");
+    if (order.paymentMethod !== "COD" || order.status !== "DELIVERED") throw new CartError(409, "COD payment can be marked collected after delivery");
+    await tx.payment.updateMany({ where: { orderId: order.id, method: "COD", status: "PENDING" }, data: { status: "PAID" } });
+    return tx.order.findUniqueOrThrow({ where: { id: order.id }, include: orderDetails });
+  });
+}

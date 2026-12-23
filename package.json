@@ -1,0 +1,23 @@
+{
+  "name": "orionix",
+  "private": true,
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c blue,magenta \"npm run dev --workspace backend\" \"npm run dev --workspace frontend\"",
+    "build": "npm run build --workspace frontend && npm run build --workspace backend",
+    "start": "concurrently -k -n api,web -c blue,magenta \"npm run start --workspace backend\" \"npm run start --workspace frontend\"",
+    "db:migrate": "npm run db:migrate --workspace backend",
+    "db:generate": "npm run db:generate --workspace backend",
+    "db:migrate:dev": "npm run db:migrate:dev --workspace backend",
+    "db:studio": "npm run db:studio --workspace backend",
+    "db:seed:catalogue": "npm run db:seed:catalogue --workspace backend",
+    "db:catalogue:five": "npm run db:seed:catalogue --workspace backend -- --set-stock-five",
+    "db:catalogue:categories": "npm run db:seed:catalogue --workspace backend -- --fix-categories"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

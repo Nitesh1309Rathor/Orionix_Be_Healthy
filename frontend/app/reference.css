@@ -1,0 +1,202 @@
+@font-face {
+  font-family: "Inter Reference";
+  src: url("/reference/inter.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Jakarta Reference";
+  src: url("/reference/jakarta.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --ink: #113e3b;
+  --dark: #073a36;
+  --muted: #617a74;
+  --paper: #f7f6f1;
+  --line: #e4e6df;
+}
+
+body {
+  color: var(--ink);
+  background: var(--paper);
+  font-family: "Inter Reference", Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+h1,
+h2,
+h3 {
+  font-family: "Jakarta Reference", "Inter Reference", Arial, sans-serif;
+  font-style: normal;
+  letter-spacing: -0.035em;
+}
+
+.container {
+  width: min(calc(100% - 64px), 1200px);
+}
+.announcement {
+  min-height: 35px;
+  background: #efede6;
+  color: #234943;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.site-header {
+  position: sticky;
+  top: -35px;
+  background: transparent;
+}
+.nav-background {
+  background: #073a36;
+  color: #fff;
+  box-shadow: 0 4px 18px #002a251a;
+}
+.nav-wrap {
+  height: 64px;
+}
+.wordmark {
+  display: flex;
+  align-items: center;
+  width: 132px;
+  flex-shrink: 0;
+}
+.wordmark img {
+  display: block;
+  width: 132px;
+  height: auto;
+}
+.desktop-nav {
+  gap: 28px;
+  color: #e7f1ec;
+  font-size: 14px;
+  font-weight: 600;
+}
+.desktop-nav a:hover {
+  color: #a7e2d2;
+}
+.nav-actions {
+  gap: 10px;
+}
+.nav-shop {
+  min-height: 44px;
+  padding: 0 20px;
+  background: #4bb7a1;
+  color: #093e38;
+  font-size: 14px;
+  font-weight: 700;
+}
+.nav-shop:hover {
+  background: #69c8b3;
+}
+.mobile-bag,
+.mobile-toggle {
+  display: none;
+}
+
+.hero {
+  background: linear-gradient(180deg, #e2f1e9 0%, #f7f6f1 100%);
+}
+.hero-grid {
+  min-height: 620px;
+  grid-template-columns: 1fr 1fr;
+  gap: 45px;
+}
+.hero-copy {
+  padding: 60px 0;
+}
+.hero h1 {
+  margin: 0;
+  font-family: "Jakarta Reference", sans-serif;
+  font-size: clamp(48px, 5.35vw, 68px);
+  font-weight: 800;
+  letter-spacing: -0.055em;
+  line-height: 1.02;
+}
+.hero-copy > p {
+  max-width: 570px;
+  margin-top: 22px;
+  color: #365751;
+  font-size: 18px;
+  line-height: 1.6;
+}
+.hero-buttons {
+  margin-top: 22px;
+  gap: 12px;
+}
+.hero-foot {
+  margin-top: 20px;
+  gap: 20px;
+  color: #244b44;
+  font-size: 14px;
+  font-weight: 500;
+}
+.hero-foot svg {
+  color: #47ae94;
+}
+.hero-art {
+  min-height: 0;
+  padding: 54px 0;
+}
+.hero-image-card {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid #e5e8e1;
+  border-radius: 28px;
+  background: #fff;
+  box-shadow: 0 4px 18px #092d2915;
+}
+.hero-image-card > img {
+  position: relative;
+  z-index: 1;
+  width: 76%;
+  height: 80%;
+  object-fit: contain;
+}
+.hero-watermark {
+  position: absolute;
+  top: 24%;
+  color: #e1f1eb;
+  font-family: "Jakarta Reference", sans-serif;
+  font-size: clamp(90px, 14vw, 175px);
+  font-weight: 800;
+  letter-spacing: -0.08em;
+}
+.hero-badge {
+  position: absolute;
+  z-index: 2;
+  padding: 8px 14px;
+  border: 1px solid #e8ebe7;
+  border-radius: 30px;
+  background: #fff;
+  box-shadow: 0 3px 12px #00000010;
+  font-size: 13px;
+  font-weight: 600;
+}
+.hero-badge-top {
+  top: 8%;
+  right: 4%;
+  background: #073a36;
+  color: white;
+  border-color: #073a36;
+}
+.hero-badge-left {
+  top: 18%;
+  left: 3%;
+}
+.hero-badge-bottom {
+  right: 5%;
+  bottom: 7%;
+}
+

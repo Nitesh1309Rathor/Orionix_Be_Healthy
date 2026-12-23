@@ -1,0 +1,168 @@
+/* A day with Orionix */
+.day-section {
+  background: #efede5;
+  overflow: hidden;
+}
+.day-grid {
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(36px, 5vw, 72px);
+}
+.day-intro .day-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #398e77;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+.day-grid .day-intro h2 {
+  margin-top: 14px;
+  color: #073a36;
+  font-size: clamp(30px, 3.2vw, 42px);
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+}
+.day-grid .day-intro > p {
+  max-width: 440px;
+  line-height: 1.65;
+}
+.day-feature {
+  position: relative;
+  display: block;
+  min-height: 300px;
+  margin-top: 30px;
+  overflow: hidden;
+  border-radius: 24px;
+  background: #d6eae0;
+}
+.day-feature::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, #062e2be8 0%, #062e2b63 35%, transparent 70%);
+  content: "";
+}
+.day-feature > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 600ms ease;
+}
+.day-feature-caption {
+  position: absolute;
+  z-index: 1;
+  right: 24px;
+  bottom: 24px;
+  left: 24px;
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  color: #fff;
+}
+.day-feature-caption > span:first-child { font-size: 12px; opacity: 0.85; }
+.day-feature-caption strong { font-size: 23px; line-height: 1.2; }
+.day-feature-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 5px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.day-timeline {
+  gap: 12px;
+  padding-left: 22px;
+}
+.day-timeline article {
+  padding: 0;
+  transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
+}
+.day-timeline article::before { left: -29px; }
+.day-moment-link {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) 94px;
+  align-items: center;
+  gap: 14px;
+  min-height: 130px;
+  padding: 16px;
+}
+.day-moment-icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  align-self: start;
+  place-items: center;
+  border-radius: 14px;
+  background: #e4f3eb;
+  color: #21836a;
+}
+.day-moment-copy h3 { margin-top: 4px; line-height: 1.25; }
+.day-moment-copy p { line-height: 1.4; }
+.day-timeline .day-product-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 9px;
+  color: #14735e;
+  font-size: 12px;
+  font-weight: 700;
+}
+.day-product-link svg { transition: transform 200ms ease; }
+.day-moment-image {
+  width: 94px;
+  height: 94px;
+  overflow: hidden;
+  border-radius: 13px;
+  background: #e5f2e9;
+}
+.day-moment-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 350ms ease;
+}
+@media (hover: hover) {
+  .day-feature:hover > img { transform: scale(1.045); }
+  .day-timeline article:hover {
+    transform: translateX(4px);
+    border-color: #b9d8c8;
+    box-shadow: 0 8px 24px #103e3210;
+  }
+  .day-timeline article:hover .day-moment-image img { transform: scale(1.07); }
+  .day-timeline article:hover .day-product-link svg { transform: translateX(4px); }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .day-feature, .day-timeline article {
+      animation: day-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+}
+@keyframes day-reveal {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (max-width: 760px) {
+  .day-grid { grid-template-columns: 1fr; gap: 28px; }
+  .day-feature { min-height: 240px; margin-top: 22px; }
+  .day-timeline { padding-left: 18px; }
+  .day-timeline article::before { left: -25px; }
+}
+@media (max-width: 440px) {
+  .day-moment-link { grid-template-columns: 34px minmax(0, 1fr) 70px; gap: 10px; padding: 13px; }
+  .day-moment-icon { width: 34px; height: 34px; border-radius: 11px; }
+  .day-moment-image { width: 70px; height: 70px; }
+  .day-moment-copy h3 { font-size: 16px; }
+  .day-moment-copy p { font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .day-feature > img, .day-timeline article, .day-moment-image img, .day-product-link svg { transition: none; }
+  .day-feature:hover > img, .day-timeline article:hover,
+  .day-timeline article:hover .day-moment-image img, .day-timeline article:hover .day-product-link svg { transform: none; }
+}
+

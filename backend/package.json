@@ -1,0 +1,33 @@
+{
+  "name": "@orionix/backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "db:migrate": "prisma migrate deploy",
+    "postinstall": "prisma generate",
+    "db:generate": "prisma generate",
+    "db:migrate:dev": "prisma migrate dev",
+    "db:studio": "prisma studio",
+    "test:cart": "npm run build && node --test cart.test.mjs cart-merge.test.mjs",
+    "test:checkout": "npm run build && node --test checkout.test.mjs",
+    "db:seed:catalogue": "tsx prisma/seed-catalogue.ts"
+  },
+  "dependencies": {
+    "@prisma/client": "6.19.3",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "resend": "^6.50.1",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/node": "^22.13.4",
+    "prisma": "6.19.3",
+    "tsx": "^4.19.3",
+    "typescript": "^5.7.3"
+  }
+}

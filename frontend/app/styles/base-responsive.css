@@ -1,0 +1,258 @@
+@media (max-width: 900px) {
+  .desktop-nav {
+    gap: 18px;
+  }
+  .hero-grid {
+    gap: 2%;
+  }
+  .art-sun {
+    width: 310px;
+    height: 310px;
+  }
+  .art-halo-one {
+    width: 360px;
+    height: 360px;
+  }
+  .art-halo-two {
+    width: 410px;
+    height: 410px;
+  }
+  .category-grid,
+  .product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cart-layout {
+    grid-template-columns: 1fr 290px;
+    gap: 25px;
+  }
+}
+@media (max-width: 650px) {
+  .container {
+    width: min(100% - 36px, 1300px);
+  }
+  .nav-wrap {
+    height: 67px;
+  }
+  .wordmark {
+    font-size: 24px;
+  }
+  .desktop-nav,
+  .nav-shop {
+    display: none;
+  }
+  .mobile-toggle {
+    display: inline-flex;
+  }
+  .nav-actions {
+    gap: 8px;
+  }
+  .mobile-nav {
+    display: flex;
+    flex-direction: column;
+    padding: 6px 18px 17px;
+    border-top: 1px solid #e8eee8;
+  }
+  .mobile-nav a {
+    display: flex;
+    justify-content: space-between;
+    padding: 14px 2px;
+    border-bottom: 1px solid #e8eee8;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .hero-grid {
+    grid-template-columns: 1fr;
+  }
+  .hero-copy {
+    padding: 62px 0 15px;
+  }
+  .hero h1 {
+    font-size: clamp(52px, 11vw, 72px);
+  }
+  .hero-copy > p {
+    font-size: 14px;
+  }
+  .hero-foot {
+    margin-top: 29px;
+  }
+  .hero-art {
+    min-height: 390px;
+  }
+  .art-sun {
+    width: 280px;
+    height: 280px;
+  }
+  .art-halo-one {
+    width: 325px;
+    height: 325px;
+  }
+  .art-halo-two {
+    width: 365px;
+    height: 365px;
+  }
+  .art-card {
+    width: 195px;
+    padding: 16px;
+  }
+  .art-card-middle {
+    font-size: 28px;
+  }
+  .art-card-symbol {
+    margin-top: 15px;
+  }
+  .art-label-top {
+    top: 54px;
+    right: 0;
+  }
+  .art-label-bottom {
+    bottom: 65px;
+    left: 0;
+  }
+  .art-caption {
+    bottom: 25px;
+  }
+  .hero-index {
+    font-size: 8px;
+  }
+  .benefit-inner {
+    flex-wrap: wrap;
+    justify-content: center;
+    padding-block: 19px;
+    gap: 14px 22px;
+  }
+  .benefit-inner span {
+    font-size: 10px;
+  }
+  .section {
+    padding-top: 70px;
+    padding-bottom: 70px;
+  }
+  .section-heading {
+    align-items: start;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .section-heading h2 {
+    font-size: 38px;
+  }
+  .category-grid {
+    gap: 9px;
+  }
+  .category-card {
+    min-height: 210px;
+    padding: 14px;
+  }
+  .category-card h3 {
+    font-size: 19px;
+  }
+  .category-card p {
+    font-size: 10px;
+  }
+  .category-icon svg {
+    width: 36px;
+    height: 36px;
+  }
+  .product-grid {
+    gap: 25px 10px;
+  }
+  .product-image {
+    height: 190px;
+  }
+  .product-title {
+    flex-direction: column;
+    gap: 5px;
+  }
+  .product-title h3 {
+    font-size: 17px;
+  }
+  .product-meta {
+    font-size: 8px;
+  }
+  .care-banner {
+    min-height: 340px;
+    padding: 42px 25px;
+  }
+  .care-copy h2 {
+    font-size: 40px;
+  }
+  .care-orbit {
+    opacity: 0.25;
+    right: -45px;
+    bottom: -40px;
+  }
+  .care-mark {
+    right: -100px;
+  }
+  .footer-inner {
+    grid-template-columns: 1fr 1fr;
+    gap: 35px;
+  }
+  .footer-inner > div:first-child {
+    grid-column: 1 / -1;
+  }
+  .footer-bottom {
+    flex-wrap: wrap;
+    font-size: 8px;
+  }
+  .shop-main,
+  .detail-page,
+  .cart-page {
+    padding-top: 24px;
+    padding-bottom: 75px;
+  }
+  .breadcrumbs {
+    margin-bottom: 32px;
+  }
+  .shop-heading h1 {
+    font-size: 48px;
+  }
+  .shop-heading-symbol {
+    font-size: 60px;
+  }
+  .shop-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .search-box {
+    width: 100%;
+  }
+  .detail-grid,
+  .cart-layout {
+    grid-template-columns: 1fr;
+  }
+  .detail-image {
+    height: 350px;
+  }
+  .detail-copy {
+    padding-top: 10px;
+  }
+  .cart-page h1 {
+    font-size: 50px;
+  }
+  .cart-item-image {
+    width: 75px;
+    height: 85px;
+  }
+  .cart-item {
+    gap: 12px;
+  }
+  .cart-item-info h3 {
+    font-size: 17px;
+  }
+  .cart-item-end {
+    font-size: 12px;
+  }
+  .cart-summary {
+    margin-top: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}

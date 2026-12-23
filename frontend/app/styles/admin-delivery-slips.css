@@ -1,0 +1,23 @@
+.delivery-queue-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.delivery-queue input[type="checkbox"] { width: 1rem; height: 1rem; accent-color: #0b5144; }
+.delivery-print { display: none; }
+
+@media print {
+  @page { size: A4; margin: 14mm; }
+  body * { visibility: hidden !important; }
+  .delivery-print, .delivery-print * { visibility: visible !important; }
+  .delivery-print { display: block; position: absolute; top: 0; left: 0; width: 100%; color: #111; font: 12pt Arial, sans-serif; }
+  .delivery-slip { break-after: page; padding: 2mm; }
+  .delivery-slip:last-child { break-after: auto; }
+  .delivery-slip-header { display: flex; justify-content: space-between; gap: 20px; border-bottom: 2px solid #111; padding-bottom: 12px; }
+  .delivery-slip-header > div:last-child { text-align: right; overflow-wrap: anywhere; }
+  .delivery-slip-header strong:first-child { font-size: 16pt; }
+  .delivery-slip p { margin: 5px 0; }
+  .delivery-slip-address { padding: 20px 0; }
+  .delivery-slip-address h2 { font-size: 12pt; margin: 0 0 10px; }
+  .delivery-slip-items { width: 100%; border-collapse: collapse; }
+  .delivery-slip-items th, .delivery-slip-items td { border-bottom: 1px solid #aaa; padding: 10px 4px; text-align: left; }
+  .delivery-slip-items th:last-child, .delivery-slip-items td:last-child { text-align: right; }
+  .delivery-slip-total { display: flex; justify-content: space-between; padding: 8px 4px; }
+  .delivery-slip-payment { display: flex; justify-content: space-between; gap: 20px; border: 1px solid #333; padding: 12px; margin-top: 20px; }
+}

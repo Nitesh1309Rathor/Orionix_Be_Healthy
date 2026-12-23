@@ -1,0 +1,115 @@
+/* Admin workspace */
+.dashboard-shell { display: flex; min-height: 100vh; background: #f5f7f5; color: #173b33; }
+.dashboard-sidebar { position: sticky; top: 0; display: flex; flex: 0 0 238px; flex-direction: column; height: 100vh; padding: 28px 16px 22px; border-right: 1px solid #e1ebe4; background: #fff; }
+.dashboard-brand { display: flex; align-items: center; gap: 11px; padding: 0 8px; }
+.dashboard-brand > span { display: grid; width: 40px; height: 40px; place-items: center; border-radius: 12px; background: #073a36; color: #b0ead7; font-family: Georgia, serif; font-size: 23px; }
+.dashboard-brand div { display: grid; gap: 3px; }
+.dashboard-brand strong { color: #073a36; font-size: 15px; letter-spacing: 0.08em; }
+.dashboard-brand small, .dashboard-nav-label { color: #91a49b; font-size: 10px; font-weight: 700; letter-spacing: 0.1em; }
+.dashboard-nav-label { margin: 44px 12px 12px; }
+.dashboard-nav { display: grid; gap: 5px; }
+.dashboard-nav .dashboard-nav-item { justify-content: flex-start; width: 100%; min-height: 44px; padding: 0 13px; border-radius: 10px; color: #60786e; font-size: 14px; }
+.dashboard-nav .dashboard-nav-item.active { background: #e0f2e9; color: #09674f; }
+.dashboard-sidebar-footer { display: grid; gap: 18px; margin-top: auto; padding: 18px 9px 0; border-top: 1px solid #edf1ed; }
+.dashboard-sidebar-footer a { display: flex; align-items: center; gap: 8px; color: #3e685a; font-size: 13px; font-weight: 600; }
+.dashboard-sidebar-footer span { overflow-wrap: anywhere; color: #91a49b; font-size: 12px; }
+.dashboard-main { flex: 1; min-width: 0; }
+.dashboard-topbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 76px; padding: 15px 34px; border-bottom: 1px solid #e4ece6; background: #fff; }
+.dashboard-topbar > div { display: grid; gap: 4px; }
+.dashboard-topbar > div span { color: #9aaba1; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; }
+.dashboard-topbar > div strong { color: #173b33; font-size: 14px; }
+.dashboard-account { display: flex; align-items: center; gap: 8px; color: #32594e; font-size: 13px; font-weight: 600; }
+.dashboard-account::first-letter { text-transform: uppercase; }
+.dashboard-content { width: min(100%, 1500px); margin-inline: auto; padding: 34px; }
+.dashboard-heading { margin-bottom: 27px; }
+.dashboard-heading h1 { color: #123c33; font-size: clamp(25px, 2.5vw, 32px); font-weight: 800; letter-spacing: -0.035em; }
+.dashboard-heading p, .dashboard-panel-heading p { margin-top: 6px; color: #7b8e84; font-size: 14px; }
+.dashboard-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 24px; }
+.dashboard-stat { border-color: #e3ede5; border-radius: 15px; }
+.dashboard-stat-header { display: flex; flex-direction: row; justify-content: space-between; align-items: center; padding: 18px 20px 8px; color: #70867a; font-size: 13px; }
+.dashboard-stat-header span { display: grid; width: 36px; height: 36px; place-items: center; border-radius: 11px; background: #e8f6ee; color: #3aa283; }
+.dashboard-stat-content { padding: 0 20px 20px; }
+.dashboard-stat-content strong { color: #123c33; font-size: 29px; line-height: 1.2; }
+.dashboard-stat-content p { margin-top: 7px; color: #93a49a; font-size: 12px; }
+.dashboard-panel { overflow: hidden; border-color: #e3ede5; border-radius: 15px; }
+.dashboard-panel-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 15px; padding: 22px 24px; }
+.dashboard-panel-heading h2 { color: #123c33; font-size: 18px; font-weight: 700; }
+.dashboard-loading { padding: 24px; color: #607872; }
+.dashboard-loading button { margin-top: 12px; }
+.dashboard-search { display: flex; align-items: center; gap: 8px; max-width: 390px; margin: 0 24px 18px; padding-left: 12px; border: 1px solid #dce7de; border-radius: 10px; background: #fff; color: #80968b; }
+.dashboard-search input { border: 0; box-shadow: none; }
+.dashboard-table { min-width: 630px; color: #62776d; }
+.dashboard-table thead { background: #f8faf8; color: #8b9c92; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
+.dashboard-table th, .dashboard-table td { padding: 13px 20px; border-color: #edf2ee; }
+.dashboard-table td:last-child, .dashboard-table th:last-child { text-align: right; }
+.dashboard-table td:last-child button { min-height: 34px; padding: 4px 12px; }
+.dashboard-product-cell { display: flex; align-items: center; gap: 12px; min-width: 210px; }
+.dashboard-product-cell strong, .dashboard-product-name { color: #214b3e; font-weight: 700; font-size: 13px; }
+.dashboard-product-cell small { display: block; margin-top: 4px; color: #9aa9a0; font-size: 11px; }
+.dashboard-thumb { display: grid; flex-shrink: 0; width: 44px; height: 44px; overflow: hidden; place-items: center; border-radius: 9px; background: #e7f2e9; color: #78a48c; }
+.dashboard-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.dashboard-badge, .dashboard-status { display: inline-flex; padding: 5px 9px; border-radius: 20px; background: #eaf5ed; color: #328262; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.dashboard-badge.warning { background: #fff0e7; color: #a05a32; }
+.dashboard-status { background: #f0f2f0; color: #7a8a80; }
+.dashboard-status.visible { background: #eaf5ed; color: #328262; }
+.dashboard-empty { padding: 0 24px 24px; color: #71847d; font-size: 14px; }
+.dashboard-content .admin-form { max-width: 1050px; }
+@media (max-width: 1050px) { .dashboard-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 700px) {
+  .dashboard-shell { display: block; }
+  .dashboard-sidebar { position: static; width: 100%; height: auto; padding: 14px 16px 0; border-right: 0; border-bottom: 1px solid #e1ebe4; }
+  .dashboard-brand > span { width: 34px; height: 34px; font-size: 19px; }
+  .dashboard-nav-label { display: none; }
+  .dashboard-nav { display: flex; gap: 5px; overflow-x: auto; margin-top: 13px; }
+  .dashboard-nav .dashboard-nav-item { width: auto; flex-shrink: 0; min-height: 40px; padding: 0 12px; }
+  .dashboard-sidebar-footer { display: flex; margin-top: 10px; padding: 10px 5px; }
+  .dashboard-sidebar-footer span { display: none; }
+  .dashboard-topbar { min-height: 58px; padding: 10px 18px; }
+  .dashboard-content { padding: 24px 16px 50px; }
+  .dashboard-stats { gap: 10px; }
+  .dashboard-stat-header { padding: 14px 14px 6px; font-size: 12px; }
+  .dashboard-stat-content { padding: 0 14px 15px; }
+  .dashboard-stat-content strong { font-size: 24px; }
+  .dashboard-panel-heading { padding: 18px; }
+  .dashboard-search { margin: 0 18px 16px; }
+}
+
+.dashboard-account {
+  gap: 10px;
+  max-width: 240px;
+  padding: 6px 10px 6px 6px;
+  border: 1px solid #e6eee8;
+  border-radius: 13px;
+  background: #fff;
+  transition: background-color 180ms ease, border-color 180ms ease;
+}
+.dashboard-account:hover { border-color: #cce4d6; background: #f6fbf8; }
+.dashboard-account-avatar {
+  display: grid;
+  flex-shrink: 0;
+  width: 37px;
+  height: 37px;
+  place-items: center;
+  border: 1px solid #cce8da;
+  border-radius: 11px;
+  background: #e1f3e9;
+  color: #14775e;
+  font-size: 15px;
+  font-weight: 800;
+}
+.dashboard-account-details { display: grid; min-width: 0; gap: 3px; line-height: 1.1; }
+.dashboard-account-details strong { overflow: hidden; color: #234a3e; font-size: 13px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.dashboard-account-details small { color: #8a9d92; font-size: 11px; font-weight: 500; }
+.dashboard-account-chevron { flex-shrink: 0; color: #92a69a; }
+@media (max-width: 480px) {
+  .dashboard-account { gap: 7px; max-width: 150px; }
+  .dashboard-account-avatar { width: 34px; height: 34px; }
+  .dashboard-account-details small { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .dashboard-account { transition: none; } }
+.admin-order-content { padding: 0 24px 24px; color: #607872; font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
+.admin-order-content p { margin: 10px 0; }
+.admin-order-content strong { color: #17463c; }
+.admin-order-items { margin: 18px 0; padding: 8px 0; border-top: 1px solid #edf2ee; border-bottom: 1px solid #edf2ee; }
+.admin-order-items div { display: flex; justify-content: space-between; gap: 12px; margin: 8px 0; }
+.admin-order-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; }

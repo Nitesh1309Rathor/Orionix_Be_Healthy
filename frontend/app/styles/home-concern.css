@@ -1,0 +1,128 @@
+/* Homepage concern finder */
+.concern-section .section-heading {
+  align-items: center;
+}
+.concern-motion-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  padding: 8px 12px;
+  border: 1px solid #cfded6;
+  border-radius: 30px;
+  background: transparent;
+  color: #164b42;
+  font-size: 13px;
+  cursor: pointer;
+}
+.concern-section .concern-tabs {
+  margin-bottom: 30px;
+}
+.concern-panel {
+  display: block;
+  min-height: 320px;
+  overflow: hidden;
+  padding: 0;
+  border-radius: 24px;
+}
+.concern-panel > p {
+  padding: 30px;
+}
+.concern-product {
+  display: grid;
+  grid-template-columns: 47% 53%;
+  min-height: 460px;
+  animation: concern-enter 500ms ease both;
+}
+.concern-image {
+  width: 100%;
+  height: 100%;
+  min-height: 460px;
+  overflow: hidden;
+  border-radius: 0;
+}
+.concern-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  animation: concern-image-enter 700ms ease both;
+}
+.concern-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: clamp(28px, 4vw, 52px);
+}
+.concern-copy h3 {
+  max-width: 620px;
+  margin: 0;
+  font-size: clamp(25px, 2.5vw, 36px);
+  line-height: 1.16;
+  letter-spacing: -0.035em;
+}
+.concern-copy p {
+  margin-top: 20px;
+  color: #345b52;
+  font-size: 17px;
+  line-height: 1.5;
+}
+.concern-copy ul {
+  display: grid;
+  gap: 10px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.concern-copy li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: #345b52;
+  font-size: 15px;
+}
+.concern-copy li svg {
+  flex-shrink: 0;
+  color: #42a98c;
+}
+.concern-pricing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 24px;
+}
+.concern-copy .concern-pricing strong {
+  display: inline;
+  margin: 0;
+  font-size: 25px;
+}
+.concern-pricing > span {
+  color: #71847d;
+  font-size: 14px;
+}
+.concern-copy a {
+  margin-top: 24px;
+}
+@keyframes concern-enter {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes concern-image-enter {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+@media (max-width: 650px) {
+  .concern-section .concern-tabs { margin-bottom: 18px; }
+  .concern-product { grid-template-columns: 1fr; }
+  .concern-image { min-height: 0; height: auto; aspect-ratio: 1.2; }
+  .concern-copy { padding: 24px; }
+  .concern-copy h3 { font-size: 23px; }
+  .concern-copy p { margin-top: 12px; font-size: 15px; }
+  .concern-copy ul { margin-top: 16px; }
+  .concern-pricing { margin-top: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .concern-product, .concern-image img { animation: none; }
+}
+

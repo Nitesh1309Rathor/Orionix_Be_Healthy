@@ -1,0 +1,124 @@
+/* Homepage product range */
+.range-section {
+  background: #f7f6f1;
+}
+.range-container {
+  width: min(calc(100% - 64px), 1600px);
+}
+.range-heading {
+  align-items: end;
+  margin-bottom: 30px;
+}
+.range-controls {
+  display: flex;
+  flex-shrink: 0;
+  gap: 10px;
+}
+.range-controls button {
+  display: grid;
+  width: 50px;
+  height: 50px;
+  place-items: center;
+  border: 1px solid #073a36;
+  border-radius: 50%;
+  background: transparent;
+  color: #073a36;
+  cursor: pointer;
+}
+.range-controls button:hover:not(:disabled) {
+  background: #e3f1e9;
+}
+.range-controls button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.range-track {
+  display: flex;
+  gap: 20px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding: 2px 2px 12px;
+}
+.range-track::-webkit-scrollbar {
+  display: none;
+}
+.range-card {
+  display: flex;
+  flex: 0 0 calc((100% - 60px) / 4.15);
+  min-width: 0;
+  flex-direction: column;
+  overflow: hidden;
+  scroll-snap-align: start;
+  border: 1px solid #e5e9e2;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 3px 12px #123b350c;
+  color: #073a36;
+}
+.range-image {
+  display: grid;
+  aspect-ratio: 1.25;
+  place-items: center;
+  overflow: hidden;
+  background: #e3f1e9;
+}
+.range-card:nth-child(4n + 3) .range-image,
+.range-card:nth-child(4n + 4) .range-image {
+  background: #efede6;
+}
+.range-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.range-card-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 18px;
+}
+.range-card-content h3 {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.range-card-content p {
+  color: #6f7d77;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.range-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 10px;
+}
+.range-price strong {
+  font-size: 20px;
+}
+.range-price span {
+  color: #6f7d77;
+  font-size: 14px;
+}
+@media (max-width: 900px) {
+  .range-card { flex-basis: calc((100% - 40px) / 2.6); }
+}
+@media (max-width: 650px) {
+  .range-container { width: calc(100% - 32px); }
+  .range-heading { gap: 12px; }
+  .range-heading p { font-size: 13px; }
+  .range-controls { gap: 6px; }
+  .range-controls button { width: 38px; height: 38px; }
+  .range-track { gap: 12px; }
+  .range-card { flex-basis: 72%; }
+  .range-card-content { padding: 14px; }
+  .range-card-content h3 { font-size: 15px; }
+  .range-card-content p { font-size: 13px; }
+}
+
