@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1065 205" role="img" aria-label="Orionix">
+  <title>Orionix</title>
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#fff2bd"/>
+      <stop offset=".45" stop-color="#f7c967"/>
+      <stop offset="1" stop-color="#b97b28"/>
+    </linearGradient>
+  </defs>
+  <g fill="#fff" fill-rule="evenodd">
+    <path d="M94 3a94 98 0 1 0 0 196 94 98 0 1 0 0-196Zm0 37a55 61 0 1 1 0 122 55 61 0 1 1 0-122Z"/>
+    <path d="M209 6h82c43 0 68 24 68 61 0 27-14 46-38 56l45 73h-45l-39-67h-34v67h-39V6Zm39 35v54h39c22 0 33-9 33-27 0-18-11-27-33-27h-39Z"/>
+    <path d="M390 6h39v190h-39z"/>
+    <path d="M548 3a94 98 0 1 0 0 196 94 98 0 1 0 0-196Zm0 37a55 61 0 1 1 0 122 55 61 0 1 1 0-122Z"/>
+    <path d="M665 6h36l96 125V6h39v190h-35L704 70v126h-39z"/>
+    <path d="M861 6h37v190h-37z"/>
+    <path d="M914 6h43l28 56 28-56h43l-49 92 51 98h-43l-30-62-31 62h-43l52-98z"/>
+  </g>
+  <path d="M985 39c5 33 14 48 39 58-25 8-34 25-39 59-5-34-15-51-39-59 24-10 34-25 39-58Z" fill="url(#gold)" stroke="#c38e38" stroke-width="2"/>
+  <path d="M985 59c4 22 10 32 26 38-16 6-22 17-26 39-4-22-10-33-26-39 16-6 22-16 26-38Z" fill="#fff1bb" opacity=".8"/>
+</svg>

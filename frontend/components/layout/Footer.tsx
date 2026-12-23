@@ -13,7 +13,7 @@ export function Footer() {
       <div className="container footer-inner">
         <div className="footer-brand">
           <Link href="/" aria-label="Orionix home">
-            <img src="/reference/logo.svg" alt="Orionix" />
+            <img src="/reference/orionix-wordmark.svg" alt="Orionix" />
           </Link>
           <p>
             Stick-on patches and everyday personal care, made for daily life.

@@ -42,7 +42,7 @@ export function Header() {
       <div className="nav-background">
         <div className="nav-wrap container">
           <Link href="/" className="wordmark" aria-label="Orionix home">
-            <img src="/reference/logo.svg" alt="Orionix" />
+            <img src="/reference/orionix-wordmark.svg" alt="Orionix" />
           </Link>
           <nav className="desktop-nav" aria-label="Main navigation">
             {links.map((link) => (
