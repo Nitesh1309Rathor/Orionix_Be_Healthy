@@ -3,6 +3,7 @@ import { Prisma } from "@prisma/client";
 import type { ErrorRequestHandler } from "express";
 
 export const handleError: ErrorRequestHandler = (error, _req, res, _next) => {
+  if (error?.type === 'entity.too.large') return res.status(413).json({ message: 'Request body is too large.' });
   if (error instanceof SyntaxError && "status" in error && error.status === 400) {
     return res.status(400).json({ message: "Invalid JSON body" });
   }

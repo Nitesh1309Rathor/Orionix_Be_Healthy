@@ -24,6 +24,18 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
   return data;
 }
 
+export async function uploadProductImage(file: File): Promise<string> {
+  const response = await fetch('/api/admin/product-images', {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { 'Content-Type': file.type },
+    body: file,
+  });
+  const data = await response.json().catch(() => null) as { url?: string; message?: string } | null;
+  if (!response.ok || !data?.url) throw new Error(data?.message || 'Image upload failed. Please try again.');
+  return data.url;
+}
+
 export const api = {
   orders: () => request<Order[]>("/orders", { cache: "no-store" }),
   order: (orderNumber: string) => request<Order>(`/orders/${encodeURIComponent(orderNumber)}`, { cache: "no-store" }),

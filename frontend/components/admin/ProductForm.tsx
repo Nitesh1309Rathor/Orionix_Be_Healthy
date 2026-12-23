@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { api } from "@/lib/api";
+import { api, uploadProductImage } from "@/lib/api";
 import type { AdminProduct, AdminProductInput, Category } from "@/lib/types";
 
 type ProductFormProps = {
@@ -54,12 +54,58 @@ export function ProductForm({ product, categories, onSaved, onCancel }: ProductF
   const [safety, setSafety] = useState(product?.safetyNote ?? "");
   const initialImages = product?.images.map((image) => image.url).join("\n") ?? "";
   const [images, setImages] = useState(initialImages);
+  const [uploading, setUploading] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const [uploadMessage, setUploadMessage] = useState("");
+  const fileInput = useRef<HTMLInputElement>(null);
+  const uploadInProgress = useRef(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
+  async function addFiles(files: FileList | File[]) {
+    if (uploadInProgress.current || busy) return;
+    const selected = Array.from(files);
+    if (!selected.length) return;
+    if (lines(images).length + selected.length > 20) {
+      setUploadMessage("A product can have up to 20 images.");
+      return;
+    }
+    uploadInProgress.current = true;
+    setUploading(true);
+    setUploadMessage("Uploading images...");
+    const uploaded: string[] = [];
+    const failures: string[] = [];
+    try {
+      for (const file of selected) {
+        try {
+          if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 5 * 1024 * 1024) {
+            throw new Error("Use JPEG, PNG or WebP files up to 5 MB each.");
+          }
+          uploaded.push(await uploadProductImage(file));
+        } catch (err) {
+          failures.push(`${file.name}: ${err instanceof Error ? err.message : "Upload failed."}`);
+        }
+      }
+      if (uploaded.length) setImages((current) => [...lines(current), ...uploaded].join("\n"));
+      setUploadMessage([uploaded.length ? `${uploaded.length} image(s) uploaded. Save the product to apply changes.` : "", ...failures].filter(Boolean).join(" "));
+    } finally {
+      uploadInProgress.current = false;
+      setUploading(false);
+      if (fileInput.current) fileInput.current.value = "";
+    }
+  }
+
+  function moveImage(index: number, offset: number) {
+    const urls = lines(images);
+    const target = index + offset;
+    if (target < 0 || target >= urls.length) return;
+    [urls[index], urls[target]] = [urls[target], urls[index]];
+    setImages(urls.join("\n"));
+  }
+
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy) return;
+    if (busy || uploadInProgress.current) return;
     setError("");
     setBusy(true);
     try {
@@ -87,7 +133,7 @@ export function ProductForm({ product, categories, onSaved, onCancel }: ProductF
         safetyNote: optional(safety),
       };
       if (!product || images !== initialImages) {
-        data.images = lines(images).map((url, position) => ({ url, altText: null, position }));
+        data.images = lines(images).map((url, position) => ({ url, altText: product?.images.find((image) => image.url === url)?.altText ?? null, position }));
       }
       if (product) await api.updateAdminProduct(product.slug, data);
       else await api.createAdminProduct(data);
@@ -106,7 +152,7 @@ export function ProductForm({ product, categories, onSaved, onCancel }: ProductF
           <h2>{product ? "Edit product" : "Add product"}</h2>
           <p>Set stock to 0 when the product is unavailable.</p>
         </div>
-        <Button type="button" className="admin-text-button" onClick={onCancel} disabled={busy}>
+        <Button type="button" className="admin-text-button" onClick={onCancel} disabled={busy || uploading}>
           Cancel
         </Button>
       </div>
@@ -185,11 +231,37 @@ export function ProductForm({ product, categories, onSaved, onCancel }: ProductF
           Safety note
           <Textarea value={safety} onChange={(event) => setSafety(event.target.value)} maxLength={5000} rows={3} />
         </label>
-        <label className="admin-wide">
-          Image URLs
-          <Textarea value={images} onChange={(event) => setImages(event.target.value)} rows={3} />
-          <small>One HTTP(S) URL or local /products/.../*.webp path per line. Editing this list replaces the existing image metadata.</small>
-        </label>
+        <section className="admin-wide product-image-manager" aria-label="Product images">
+          <strong>Product images</strong>
+          <div className={`product-image-drop${dragging ? " dragging" : ""}`}
+            onDragOver={(event) => { event.preventDefault(); if (!busy && !uploading) setDragging(true); }}
+            onDragLeave={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false); }}
+            onDrop={(event) => { event.preventDefault(); setDragging(false); void addFiles(event.dataTransfer.files); }}>
+            <span>Drag images here or choose files</span>
+            <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp" multiple hidden
+              onChange={(event) => { if (event.target.files) void addFiles(event.target.files); }} />
+            <Button type="button" variant="outline" disabled={busy || uploading} onClick={() => fileInput.current?.click()}>Choose images</Button>
+            <small>JPEG, PNG or WebP, up to 5 MB each.</small>
+          </div>
+          <div className="product-image-previews">
+            {lines(images).map((url, index, urls) => (
+              <div className="product-image-preview" key={`${url}-${index}`}>
+                <img src={url} alt={`Product image ${index + 1}`} />
+                <span>{index === 0 ? "Main image" : `Image ${index + 1}`}</span>
+                <div>
+                  <Button type="button" variant="ghost" disabled={busy || uploading || index === 0} onClick={() => moveImage(index, -1)} aria-label={`Move image ${index + 1} earlier`}>Up</Button>
+                  <Button type="button" variant="ghost" disabled={busy || uploading || index === urls.length - 1} onClick={() => moveImage(index, 1)} aria-label={`Move image ${index + 1} later`}>Down</Button>
+                  <Button type="button" variant="ghost" disabled={busy || uploading} onClick={() => setImages(urls.filter((_, i) => i !== index).join("\n"))} aria-label={`Remove image ${index + 1}`}>Remove</Button>
+                </div>
+              </div>
+            ))}
+          </div>
+          {uploadMessage && <p role="status">{uploadMessage}</p>}
+          <details>
+            <summary>Edit image URLs manually</summary>
+            <Textarea aria-label="Image URLs, one per line" value={images} onChange={(event) => setImages(event.target.value)} rows={3} disabled={busy || uploading} />
+          </details>
+        </section>
       </div>
       <label className="admin-checkbox">
         <Input type="checkbox" checked={active} onChange={(event) => setActive(event.target.checked)} /> Visible in the shop
@@ -200,10 +272,10 @@ export function ProductForm({ product, categories, onSaved, onCancel }: ProductF
         </p>
       )}
       <div className="admin-form-actions">
-        <Button className="admin-primary" type="submit" disabled={busy}>
+        <Button className="admin-primary" type="submit" disabled={busy || uploading}>
           {busy ? "Saving..." : "Save product"}
         </Button>
-        <Button className="admin-secondary" type="button" onClick={onCancel} disabled={busy}>
+        <Button className="admin-secondary" type="button" onClick={onCancel} disabled={busy || uploading}>
           Cancel
         </Button>
       </div>
