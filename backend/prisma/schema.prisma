@@ -58,6 +58,22 @@ model ProductImage {
   @@map("product_images")
 }
 
+model CustomerReview {
+  id         BigInt   @id @default(autoincrement())
+  sampleKey  String?  @unique @map("sample_key")
+  authorName String   @map("author_name")
+  body       String
+  rating     Int
+  photoUrl   String?  @map("photo_url")
+  productName String? @map("product_name")
+  reviewedAt DateTime @map("reviewed_at") @db.Timestamptz(6)
+  published  Boolean  @default(false)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([published, reviewedAt])
+  @@map("customer_reviews")
+}
+
 // Account and saved delivery addresses. Guest orders do not require an account.
 enum UserRole {
   CUSTOMER

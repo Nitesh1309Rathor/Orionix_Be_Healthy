@@ -11,6 +11,9 @@ export function FeaturedProducts() {
   const [products, setProducts] = useState<Product[]>([]);
   const [message, setMessage] = useState("Loading products...");
   const trackRef = useRef<HTMLDivElement>(null);
+  const [interacting, setInteracting] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(true);
 
   useEffect(() => {
     let active = true;
@@ -31,11 +34,48 @@ export function FeaturedProducts() {
     return () => { active = false; };
   }, []);
 
+  useEffect(() => {
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReducedMotion(preference.matches);
+    update();
+    preference.addEventListener("change", update);
+    return () => preference.removeEventListener("change", update);
+  }, []);
+
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return;
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { threshold: 0.25 });
+    observer.observe(track);
+    return () => observer.disconnect();
+  }, [products.length]);
+
+  useEffect(() => {
+    if (!visible || interacting || reducedMotion || products.length < 2) return;
+    const timer = window.setInterval(() => {
+      if (document.hidden) return;
+      const track = trackRef.current;
+      if (!track || track.scrollWidth <= track.clientWidth + 1) return;
+      if (track.scrollLeft + track.clientWidth >= track.scrollWidth - 2) {
+        track.scrollTo({ left: 0, behavior: "instant" });
+      } else {
+        scrollProducts(1);
+      }
+    }, 6000);
+    return () => window.clearInterval(timer);
+  }, [visible, interacting, reducedMotion, products.length]);
+
   function scrollProducts(direction: number) {
     const track = trackRef.current;
     if (!track) return;
-    const card = track.querySelector<HTMLElement>(".range-card");
-    track.scrollBy({ left: direction * ((card?.offsetWidth ?? track.clientWidth) + 20), behavior: "smooth" });
+    const cards = Array.from(track.querySelectorAll<HTMLElement>(".range-card"));
+    if (!cards.length) return;
+    const start = cards[0].getBoundingClientRect().left;
+    const positions = cards.map((card) => card.getBoundingClientRect().left - start);
+    const current = positions.reduce((best, position, index) =>
+      Math.abs(position - track.scrollLeft) < Math.abs(positions[best] - track.scrollLeft) ? index : best, 0);
+    const next = Math.max(0, Math.min(cards.length - 1, current + direction));
+    track.scrollTo({ left: positions[next], behavior: reducedMotion ? "instant" : "smooth" });
   }
 
   const lowestPrice = products.length ? Math.min(...products.map((product) => product.pricePaise)) : 0;
@@ -53,7 +93,12 @@ export function FeaturedProducts() {
         </div>
       </div>
       {message ? <div className="empty-panel" role="status">{message}</div> : (
-        <div className="range-track" ref={trackRef} role="region" aria-label="The product range" tabIndex={0}>
+        <div className="range-track" ref={trackRef} role="region" aria-label="The product range" tabIndex={0}
+          onMouseEnter={() => setInteracting(true)} onMouseLeave={() => setInteracting(false)}
+          onFocus={() => setInteracting(true)}
+          onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setInteracting(false); }}
+          onTouchStart={() => setInteracting(true)} onTouchEnd={() => setInteracting(false)}
+          onTouchCancel={() => setInteracting(false)}>
           {products.map((product) => (
             <Link className="range-card" href={`/shop/${encodeURIComponent(product.slug)}`} key={product.id}>
               <div className="range-image">

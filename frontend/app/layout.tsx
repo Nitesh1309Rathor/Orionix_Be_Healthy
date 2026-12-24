@@ -25,6 +25,7 @@ import "./styles/admin-forms.css";
 import "./styles/admin-dashboard.css";
 import "./styles/admin-delivery-slips.css";
 import "./styles/information.css";
+import "./styles/customer-reviews.css";
 
 export const metadata: Metadata = {
   title: "Orionix | Everyday care, made simple",

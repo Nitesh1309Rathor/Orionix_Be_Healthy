@@ -14,7 +14,8 @@
     "db:studio": "prisma studio",
     "test:cart": "npm run build && node --test cart.test.mjs cart-merge.test.mjs",
     "test:checkout": "npm run build && node --test checkout.test.mjs",
-    "db:seed:catalogue": "tsx prisma/seed-catalogue.ts"
+    "db:seed:catalogue": "tsx prisma/seed-catalogue.ts",
+    "db:seed:review-samples": "tsx prisma/seed-review-samples.ts"
   },
   "dependencies": {
     "@prisma/client": "6.19.3",

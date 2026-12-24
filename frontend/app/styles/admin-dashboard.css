@@ -113,3 +113,9 @@
 .admin-order-items { margin: 18px 0; padding: 8px 0; border-top: 1px solid #edf2ee; border-bottom: 1px solid #edf2ee; }
 .admin-order-items div { display: flex; justify-content: space-between; gap: 12px; margin: 8px 0; }
 .admin-order-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+.admin-stage-control { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.admin-stage-control label { color: #17463c; font-weight: 700; }
+.admin-stage-control select { min-width: 220px; max-width: 100%; padding: 10px 14px; border: 1px solid #c8dcd1; border-radius: 12px; background: #fff; color: #17463c; }
+.admin-stage-control select:focus-visible { outline: 2px solid #289c81; outline-offset: 2px; }
+.admin-stage-control small { color: #607872; }
+.admin-stage-success { color: #187b57; }

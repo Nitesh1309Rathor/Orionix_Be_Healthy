@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, ChevronRight, LayoutDashboard, Package, Printer, ShoppingCart, Tags } from "lucide-react";
+import { ArrowLeft, ChevronRight, LayoutDashboard, MessageSquare, Package, Printer, ShoppingCart, Tags } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { AuthUser } from "@/lib/types";
 
-export type AdminTab = "overview" | "products" | "categories" | "orders" | "printable";
+export type AdminTab = "overview" | "products" | "categories" | "orders" | "printable" | "reviews";
 
 const navigation = [
   { id: "overview" as const, label: "Overview", icon: LayoutDashboard },
@@ -13,6 +13,7 @@ const navigation = [
   { id: "orders" as const, label: "Orders", icon: ShoppingCart },
   { id: "printable" as const, label: "Delivery slips", icon: Printer },
   { id: "categories" as const, label: "Categories", icon: Tags },
+  { id: "reviews" as const, label: "Reviews", icon: MessageSquare },
 ];
 
 export function AdminShell({

@@ -1,4 +1,4 @@
-import type { Address, AddressInput, AdminProduct, AdminProductInput, AuthUser, Cart, Category, CheckoutPreview, Order, OrderStatus, Product } from "@/lib/types";
+import type { Address, AddressInput, AdminProduct, AdminProductInput, AuthUser, Cart, Category, CheckoutPreview, CustomerReview, Order, OrderStatus, Product, ReviewInput } from "@/lib/types";
 
 export class ApiError extends Error {
   constructor(message: string, public status: number) {
@@ -25,7 +25,15 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
 }
 
 export async function uploadProductImage(file: File): Promise<string> {
-  const response = await fetch('/api/admin/product-images', {
+  return uploadAdminImage(file, '/api/admin/product-images');
+}
+
+export async function uploadReviewImage(file: File): Promise<string> {
+  return uploadAdminImage(file, '/api/admin/review-images');
+}
+
+async function uploadAdminImage(file: File, endpoint: string): Promise<string> {
+  const response = await fetch(endpoint, {
     method: 'POST',
     credentials: 'same-origin',
     headers: { 'Content-Type': file.type },
@@ -37,6 +45,10 @@ export async function uploadProductImage(file: File): Promise<string> {
 }
 
 export const api = {
+  reviews: (page = 1, limit = 12) => request<{ reviews: CustomerReview[]; total: number; page: number; limit: number }>(`/reviews?page=${page}&limit=${limit}`, { cache: "no-store" }),
+  adminReviews: () => request<CustomerReview[]>("/admin/reviews", { cache: "no-store" }),
+  saveReview: (data: ReviewInput, id?: string) => request<CustomerReview>(`/admin/reviews${id ? `/${encodeURIComponent(id)}` : ""}`, { method: id ? "PATCH" : "POST", body: JSON.stringify(data) }),
+  deleteReview: (id: string) => request<{ message: string }>(`/admin/reviews/${encodeURIComponent(id)}`, { method: "DELETE" }),
   orders: () => request<Order[]>("/orders", { cache: "no-store" }),
   order: (orderNumber: string) => request<Order>(`/orders/${encodeURIComponent(orderNumber)}`, { cache: "no-store" }),
   cancelOrder: (orderNumber: string) => request<Order>(`/orders/${encodeURIComponent(orderNumber)}/cancel`, { method: "POST" }),

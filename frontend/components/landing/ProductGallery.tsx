@@ -2,14 +2,12 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Pause, Play } from "lucide-react";
 import { getAllProducts } from "@/lib/api";
 import { galleryOrder } from "@/lib/storefront-config";
 import type { Product } from "@/lib/types";
 
 export function ProductGallery() {
   const [products, setProducts] = useState<Product[]>([]);
-  const [paused, setPaused] = useState(false);
   const [status, setStatus] = useState("Loading gallery...");
 
   useEffect(() => {
@@ -32,14 +30,13 @@ export function ProductGallery() {
   const rows = [products.slice(0, midpoint), products.slice(midpoint)];
 
   return (
-    <section className={`section product-gallery${paused ? " is-paused" : ""}`}>
+    <section className="section product-gallery">
       <div className="container gallery-heading">
         <div>
           <h2>Gallery</h2>
           <p>Take a closer look. Select a photo to explore the product.</p>
         </div>
         <div className="gallery-actions">
-          {rows.some((row) => row.length >= 4) && <button className="gallery-pause" type="button" onClick={() => setPaused((value) => !value)} aria-label={paused ? "Play gallery animation" : "Pause gallery animation"}>{paused ? <Play size={16} /> : <Pause size={16} />}<span>{paused ? "Play" : "Pause"}</span></button>}
           <Link className="gallery-shop-link" href="/shop">Shop all products</Link>
         </div>
       </div>

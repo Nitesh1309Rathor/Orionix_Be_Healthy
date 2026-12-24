@@ -42,27 +42,29 @@ export function ProductDetail() {
         if (!active) return;
         setProduct(data);
         setMessage("");
-        if (data.category) {
-          const query = new URLSearchParams({
-            category: data.category.slug,
-            limit: "4",
-          });
-          api
-            .products(`?${query}`)
-            .then((result) => {
-              if (active)
-                setRelated(
-                  result.products
-                    .filter((item) => item.id !== data.id)
-                    .slice(0, 3),
-                );
-            })
-            .catch(() => {});
-        }
+        void loadRelated(data);
       })
       .catch(() => {
         if (active) setMessage("This product is unavailable right now.");
       });
+
+    async function loadRelated(current: Product) {
+      const queries = [];
+      if (current.category) {
+        queries.push(new URLSearchParams({ category: current.category.slug, limit: "5" }).toString());
+      }
+      queries.push(new URLSearchParams({ limit: "8" }).toString());
+      const results = await Promise.allSettled(queries.map((query) => api.products(`?${query}`)));
+      if (!active) return;
+      const suggestions = new Map<string, Product>();
+      for (const result of results) {
+        if (result.status !== "fulfilled") continue;
+        for (const item of result.value.products) {
+          if (item.id !== current.id && !suggestions.has(item.id)) suggestions.set(item.id, item);
+        }
+      }
+      setRelated([...suggestions.values()].slice(0, 4));
+    }
 
     return () => {
       active = false;
@@ -307,10 +309,14 @@ export function ProductDetail() {
         <section className="related-section">
           <div className="section-heading">
             <div>
-              <h2>More in {product.category?.name}</h2>
+              <h2>You may also like</h2>
+              <p>Explore more products from the Orionix collection.</p>
             </div>
+            <Link href="/shop" className="section-link related-shop-link">
+              Shop all <ArrowRight size={16} />
+            </Link>
           </div>
-          <div className="product-grid">
+          <div className="product-grid related-grid">
             {related.map((item) => (
               <ProductCard key={item.id} product={item} />
             ))}

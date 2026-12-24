@@ -135,3 +135,14 @@ test("orders progress through the four stages and older processing orders remain
     assert.equal((await updateOrderStatus(order.orderNumber, "SHIPPED")).status, "SHIPPED");
   } finally { prisma.$transaction = original; }
 });
+
+test("admins can select a later stage directly without reopening terminal orders", async () => {
+  const original = prisma.$transaction; const db = fakeDb(); prisma.$transaction = db.transaction;
+  try {
+    const order = await placeCodOrder(1n, "test@example.test", input);
+    assert.equal((await updateOrderStatus(order.orderNumber, "DELIVERED")).status, "DELIVERED");
+    await assert.rejects(updateOrderStatus(order.orderNumber, "SHIPPED"));
+    await assert.rejects(updateOrderStatus(order.orderNumber, "CANCELLED"));
+    assert.equal(db.state.stock, 3);
+  } finally { prisma.$transaction = original; }
+});

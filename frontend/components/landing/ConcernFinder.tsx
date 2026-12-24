@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, Pause, Play } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 import { getAllProducts } from "@/lib/api";
 import { concerns, filterProducts } from "@/lib/catalogue-filters";
 import type { Product } from "@/lib/types";
@@ -15,7 +15,6 @@ export function ConcernFinder() {
   const [variant, setVariant] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
-  const [paused, setPaused] = useState(false);
   const [interacting, setInteracting] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(true);
 
@@ -45,7 +44,7 @@ export function ConcernFinder() {
   }, []);
 
   useEffect(() => {
-    if (paused || interacting || reducedMotion) return;
+    if (interacting || reducedMotion) return;
     const available = concerns.map((concern, index) =>
       filterProducts(products, "", concern.slug, "").length ? index : -1,
     ).filter((index) => index !== -1);
@@ -59,7 +58,7 @@ export function ConcernFinder() {
       });
     }, 7000);
     return () => window.clearInterval(timer);
-  }, [products, paused, interacting, reducedMotion]);
+  }, [products, selected, interacting, reducedMotion]);
 
   const matches = filterProducts(products, "", concerns[selected].slug, "");
   const product = matches[Math.floor(variant * matches.length)];
@@ -67,7 +66,6 @@ export function ConcernFinder() {
   function selectConcern(index: number) {
     setSelected(index);
     setVariant(Math.random());
-    setPaused(true);
   }
 
   return (
@@ -77,19 +75,13 @@ export function ConcernFinder() {
           <h2>What do you need help with?</h2>
           <p>Pick one and see a product for it.</p>
         </div>
-        {!reducedMotion && products.length > 0 && (
-          <button className="concern-motion-control" type="button" onClick={() => setPaused((value) => !value)} aria-label={paused ? "Play product rotation" : "Pause product rotation"}>
-            {paused ? <Play size={16} /> : <Pause size={16} />}
-            <span>{paused ? "Play" : "Pause"}</span>
-          </button>
-        )}
       </div>
       <div className="concern-tabs" role="group" aria-label="Choose a concern">
         {concerns.map((concern, index) => (
           <button key={concern.slug} type="button" aria-pressed={selected === index} className={selected === index ? "chip active" : "chip"} onClick={() => selectConcern(index)}>{concern.label}</button>
         ))}
       </div>
-      <div className="concern-panel" aria-live={paused || reducedMotion ? "polite" : "off"}>
+      <div className="concern-panel" aria-live={reducedMotion ? "polite" : "off"}>
         {loading ? <p>Loading products...</p> : error ? <p>Products are temporarily unavailable.</p> : product ? (
           <div className="concern-product" key={product.id}>
             <div className="concern-image">

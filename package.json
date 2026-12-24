@@ -15,6 +15,7 @@
     "db:migrate:dev": "npm run db:migrate:dev --workspace backend",
     "db:studio": "npm run db:studio --workspace backend",
     "db:seed:catalogue": "npm run db:seed:catalogue --workspace backend",
+    "db:seed:review-samples": "npm run db:seed:review-samples --workspace backend",
     "db:catalogue:five": "npm run db:seed:catalogue --workspace backend -- --set-stock-five",
     "db:catalogue:categories": "npm run db:seed:catalogue --workspace backend -- --fix-categories"
   },

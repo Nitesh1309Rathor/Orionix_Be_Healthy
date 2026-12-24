@@ -2,19 +2,6 @@
 .concern-section .section-heading {
   align-items: center;
 }
-.concern-motion-control {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-  padding: 8px 12px;
-  border: 1px solid #cfded6;
-  border-radius: 30px;
-  background: transparent;
-  color: #164b42;
-  font-size: 13px;
-  cursor: pointer;
-}
 .concern-section .concern-tabs {
   margin-bottom: 30px;
 }

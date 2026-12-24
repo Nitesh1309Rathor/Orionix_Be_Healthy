@@ -72,8 +72,10 @@ export function listAdminOrders() {
 }
 
 const nextStatuses: Record<string, string[]> = {
-  PENDING: ["CONFIRMED", "CANCELLED"], CONFIRMED: ["SHIPPED", "CANCELLED"],
-  PROCESSING: ["SHIPPED", "CANCELLED"], SHIPPED: ["DELIVERED"], DELIVERED: [], CANCELLED: [], RETURNED: [],
+  PENDING: ["CONFIRMED", "SHIPPED", "DELIVERED", "CANCELLED"],
+  CONFIRMED: ["SHIPPED", "DELIVERED", "CANCELLED"],
+  PROCESSING: ["SHIPPED", "DELIVERED", "CANCELLED"],
+  SHIPPED: ["DELIVERED"], DELIVERED: [], CANCELLED: [], RETURNED: [],
 };
 
 export function updateOrderStatus(orderNumber: string, status: string, customerId?: bigint) {
@@ -83,6 +85,7 @@ export function updateOrderStatus(orderNumber: string, status: string, customerI
     if (customerId !== undefined && (status !== "CANCELLED" || order.paymentMethod !== "COD")) throw new CartError(409, "This order cannot be cancelled online");
     if (order.status === status) return order;
     if (!nextStatuses[order.status]?.includes(status)) throw new CartError(409, "This order status change is not allowed");
+    if (customerId !== undefined && !["PENDING", "CONFIRMED", "PROCESSING"].includes(order.status)) throw new CartError(409, "This order cannot be cancelled online");
     if (status === "CANCELLED") {
       if (order.payments.some((payment) => payment.status === "PAID")) throw new CartError(409, "A paid order cannot be cancelled here");
       for (const item of order.items) if (item.productId) await tx.product.update({ where: { id: item.productId }, data: { stock: { increment: item.quantity } } });

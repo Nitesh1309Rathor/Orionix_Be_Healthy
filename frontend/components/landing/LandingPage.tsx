@@ -9,6 +9,7 @@ import { ConcernFinder } from "@/components/landing/ConcernFinder";
 import { Categories } from "@/components/landing/Categories";
 import { FeaturedProducts } from "@/components/landing/FeaturedProducts";
 import { ProductGallery } from "@/components/landing/ProductGallery";
+import { CustomerReviews } from "@/components/reviews/CustomerReviews";
 import { contact, faqs, hero, patchSteps } from "@/lib/storefront-config";
 import { buttonVariants } from "@/components/ui/button";
 
@@ -97,6 +98,7 @@ export function LandingPage() {
       </section>
       <MaterialsSection />
       <DaySection />
+      <CustomerReviews />
       <section className="section section-soft" id="questions">
         <div className="container">
           <div className="section-heading">

@@ -11,6 +11,7 @@ import productRouter from "./routes/product.route.js";
 import categoryRouter from "./routes/category.route.js";
 import healthRouter from "./routes/health.route.js";
 import { config } from "./config/env.js";
+import { listPublic as listPublicReviews } from "./controller/customer-review.controller.js";
 
 const app = express();
 app.disable("x-powered-by");
@@ -28,6 +29,7 @@ app.use("/api/admin", adminRouter);
 app.use("/api/health", healthRouter);
 app.use("/api/products", productRouter);
 app.use("/api/categories", categoryRouter);
+app.get("/api/reviews", listPublicReviews);
 app.use(handleError);
 
 export default app;

@@ -7,6 +7,7 @@ import { AdminShell, type AdminTab } from "@/components/admin/AdminShell";
 import { AdminOverview } from "@/components/admin/AdminOverview";
 import { AdminProducts } from "@/components/admin/AdminProducts";
 import { AdminOrders } from "@/components/admin/AdminOrders";
+import { AdminReviews } from "@/components/admin/AdminReviews";
 import { AdminDeliverySlips } from "@/components/admin/AdminDeliverySlips";
 import { AdminCategories } from "@/components/admin/AdminCategories";
 import { CategoryForm } from "@/components/admin/CategoryForm";
@@ -119,13 +120,13 @@ export function AdminDashboard() {
       </main>
     );
 
-  const title = tab === "overview" ? "Store overview" : tab === "products" ? "Products" : tab === "orders" ? "Orders" : tab === "printable" ? "Delivery slips" : "Categories";
+  const title = tab === "overview" ? "Store overview" : tab === "products" ? "Products" : tab === "orders" ? "Orders" : tab === "printable" ? "Delivery slips" : tab === "reviews" ? "Reviews" : "Categories";
   const description =
     tab === "overview"
       ? "A quick look at your catalogue and inventory."
       : tab === "products"
         ? "Manage your products, prices and inventory."
-        : tab === "orders" ? "Track orders and COD payments." : tab === "printable" ? "Print delivery slips for confirmed orders." : "Organize the categories in your store.";
+        : tab === "orders" ? "Track orders and COD payments." : tab === "printable" ? "Print delivery slips for confirmed orders." : tab === "reviews" ? "Manage customer stories and photos." : "Organize the categories in your store.";
 
   return (
     <AdminShell user={user} tab={tab} onTabChange={changeTab}>
@@ -177,6 +178,8 @@ export function AdminDashboard() {
         <AdminOrders />
       ) : tab === "printable" ? (
         <AdminDeliverySlips />
+      ) : tab === "reviews" ? (
+        <AdminReviews />
       ) : categoryForm ? (
         <CategoryForm
           key={categoryForm === "new" ? "new" : categoryForm.id}

@@ -11,6 +11,14 @@ export function imageExtension(bytes: Buffer, contentType: string): string | nul
 }
 
 export async function uploadProductImage(req: Request, res: Response, next: NextFunction) {
+  return uploadStoreImage(req, res, next, "");
+}
+
+export async function uploadReviewImage(req: Request, res: Response, next: NextFunction) {
+  return uploadStoreImage(req, res, next, "reviews/");
+}
+
+async function uploadStoreImage(req: Request, res: Response, next: NextFunction, folder: string) {
   const projectUrl = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_STORAGE_KEY;
   if (!projectUrl || !key) return res.status(503).json({ message: 'Image storage is not configured.' });
@@ -30,7 +38,7 @@ export async function uploadProductImage(req: Request, res: Response, next: Next
   const extension = imageExtension(bytes, contentType);
   if (!extension) return res.status(400).json({ message: 'Choose a JPEG, PNG or WebP image.' });
 
-  const path = `product-images/${randomUUID()}.${extension}`;
+  const path = `product-images/${folder}${randomUUID()}.${extension}`;
   try {
     const response = await fetch(`${origin}/storage/v1/object/${path}`, {
       method: 'POST',

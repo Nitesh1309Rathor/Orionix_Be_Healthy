@@ -13,6 +13,20 @@ export type Category = {
   description: string | null;
 };
 
+export type CustomerReview = {
+  id: string;
+  sampleKey?: string | null;
+  authorName: string;
+  body: string;
+  rating: number;
+  photoUrl: string | null;
+  productName: string | null;
+  reviewedAt: string;
+  published?: boolean;
+};
+
+export type ReviewInput = Omit<CustomerReview, "id" | "published" | "sampleKey"> & { published: boolean };
+
 export type Product = {
   id: string;
   name: string;
