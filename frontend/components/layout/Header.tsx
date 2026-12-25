@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ChevronDown, Menu, ShoppingBag, UserRound, X } from "lucide-react";
+import { ChevronDown, Headset, Menu, ShoppingBag, UserRound, X } from "lucide-react";
 import { api } from "@/lib/api";
 import { useStoreCategories } from "@/lib/useStoreCategories";
 import { useAuth } from "@/components/auth/AuthProvider";
@@ -57,6 +57,7 @@ export function Header() {
               <div className="account-menu-panel" onClick={(event) => { if ((event.target as HTMLElement).closest("a")) event.currentTarget.closest("details")?.removeAttribute("open"); }}>
                 <strong>Your account</strong>
                 {user ? <><Link href="/account">My profile</Link>{user.role === "ADMIN" ? <Link href="/admin">Admin dashboard</Link> : <><Link href="/account#addresses">Saved addresses</Link><Link href="/orders">My orders</Link></>}<button type="button" onClick={() => void signOut().catch(() => setSignOutError("Could not sign out. Try again."))}>Sign out</button>{signOutError && <p role="alert">{signOutError}</p>}</> : <><Link href="/login">Sign in</Link><Link href="/signup">Create account</Link></>}
+                <Link href="/help-support" className="account-support-link"><Headset size={16} /> Help & support</Link>
               </div>
             </details>
             {user?.role !== "ADMIN" && !loading && !error && <><Link href="/cart" className="nav-shop">

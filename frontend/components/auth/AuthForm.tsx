@@ -25,7 +25,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   useEffect(() => {
     const checkout = new URLSearchParams(window.location.search).get("next") === "checkout";
     setNextCheckout(checkout);
-    if (!loading && user && !signingIn.current) router.replace(user.role === "ADMIN" ? "/admin" : !user.emailVerifiedAt ? `/verify-otp${checkout ? "?next=checkout" : ""}` : checkout ? "/checkout" : "/account");
+    if (!loading && user && !signingIn.current) router.replace(user.role === "ADMIN" ? "/admin" : !user.emailVerifiedAt ? `/verify-otp${checkout ? "?next=checkout" : ""}` : checkout ? "/checkout" : "/shop");
   }, [loading, user, router]);
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
@@ -53,7 +53,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
         signingIn.current = true;
         const result = await signIn(email.trim(), password);
         setPassword("");
-        router.replace(result.user.role === "ADMIN" ? "/admin" : result.mergeError ? "/account" : !result.user.emailVerifiedAt ? `/verify-otp${nextCheckout ? "?next=checkout" : ""}` : nextCheckout ? "/checkout" : "/account");
+        router.replace(result.user.role === "ADMIN" ? "/admin" : !result.user.emailVerifiedAt ? `/verify-otp${nextCheckout ? "?next=checkout" : ""}` : nextCheckout ? "/checkout" : "/shop");
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");

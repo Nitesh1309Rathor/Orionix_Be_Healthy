@@ -8,8 +8,12 @@ import { api, getAllProducts } from "@/lib/api";
 import { categoryOptions, concerns, filterProducts } from "@/lib/catalogue-filters";
 import type { Category, Product } from "@/lib/types";
 import { ProductCard } from "@/components/shop/ProductCard";
+import { useAuth } from "@/components/auth/AuthProvider";
 
 export function ShopPage() {
+  const { mergeError, retryMerge } = useAuth();
+  const [mergeMessage, setMergeMessage] = useState("");
+  const [merging, setMerging] = useState(false);
   const router = useRouter();
   const searchParams = useSearchParams();
   const [categories, setCategories] = useState<Category[]>([]);
@@ -63,6 +67,14 @@ export function ShopPage() {
   return (
     <main className="shop-main container">
       <Link className="order-back-link" href="/"><ArrowLeft size={16} /> Back to home</Link>
+      {mergeError && <div role="alert" className="auth-message auth-message-error">
+        Your guest bag could not be merged. <button type="button" disabled={merging} onClick={async () => {
+          setMerging(true); setMergeMessage("");
+          try { await retryMerge(); }
+          catch { setMergeMessage("Could not merge your bag. Please try again."); }
+          finally { setMerging(false); }
+        }}>{merging ? "Trying..." : "Retry"}</button> {mergeMessage}
+      </div>}
       <div className="shop-heading">
         <div>
           <h1>{options.find((item) => item.slug === category)?.name || concerns.find((item) => item.slug === concern)?.label || "All products"}</h1>

@@ -28,7 +28,7 @@ export function VerifyOtpPage() {
     try {
       await api.verifyEmailOtp(code);
       await refresh();
-      router.replace(nextCheckout ? "/checkout" : "/account");
+      router.replace(nextCheckout ? "/checkout" : "/shop");
     } catch (err) { setError(err instanceof Error ? err.message : "Could not verify your code."); }
     finally { setBusy(false); }
   }
@@ -44,7 +44,7 @@ export function VerifyOtpPage() {
   if (loading) return <main className="container auth-page"><p role="status">Checking your account...</p></main>;
   if (authError) return <main className="container auth-page"><div className="auth-card"><p role="alert">{authError}</p><button className="checkout-secondary" onClick={() => void refresh()}>Try again</button></div></main>;
   if (!user) return <main className="container auth-page"><div className="auth-card"><h1>Sign in to verify</h1><p className="auth-intro">Sign in to enter your verification code.</p><Link className="auth-submit" href="/login">Sign in</Link></div></main>;
-  if (user.emailVerifiedAt) return <main className="container auth-page"><div className="auth-card"><h1>Email verified</h1><p className="auth-intro">Your email is already verified.</p><Link className="auth-submit" href={nextCheckout ? "/checkout" : "/account"}>Continue</Link></div></main>;
+  if (user.emailVerifiedAt) return <main className="container auth-page"><div className="auth-card"><h1>Email verified</h1><p className="auth-intro">Your email is already verified.</p><Link className="auth-submit" href={nextCheckout ? "/checkout" : "/shop"}>Continue</Link></div></main>;
   return <main className="container auth-page"><div className="auth-card">
     <span className="section-kicker">ONE LAST STEP</span><h1>Verify your email</h1>
     <p className="auth-intro">Enter the 6-digit code sent to <strong>{user.email}</strong>. It expires in 10 minutes.</p>

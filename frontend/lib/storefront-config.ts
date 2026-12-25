@@ -150,6 +150,9 @@ export const contact = {
   phone: "+91 96675 85266",
   phoneLink: "+919667585266",
   email: "healthyorionixbe@gmail.com",
+  whatsappUrl: "https://wa.me/919667585266",
+  hours: "24/7",
+  address: "Uttam Nagar, Vikas Nagar, West Delhi, Delhi, New Delhi, 110059",
 };
 
 export const faqs = [

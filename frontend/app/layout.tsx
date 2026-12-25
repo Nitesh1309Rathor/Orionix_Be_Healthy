@@ -25,6 +25,8 @@ import "./styles/admin-forms.css";
 import "./styles/admin-dashboard.css";
 import "./styles/admin-delivery-slips.css";
 import "./styles/information.css";
+import "./styles/store-footer.css";
+import "./styles/responsive-refinements.css";
 import "./styles/customer-reviews.css";
 
 export const metadata: Metadata = {
@@ -39,7 +41,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body>
+      <body id="top">
         <AuthProvider>
           <StorefrontLayout>{children}</StorefrontLayout>
         </AuthProvider>

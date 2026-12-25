@@ -1,51 +1,51 @@
-"use client";
-
 import Link from "next/link";
-import { useStoreCategories } from "@/lib/useStoreCategories";
-import { useAuth } from "@/components/auth/AuthProvider";
+import { ArrowUp } from "lucide-react";
+import { ContactDetails } from "@/components/layout/ContactDetails";
+
+const informationLinks = [
+  ["About us", "/about"], ["Privacy policy", "/privacy-policy"],
+  ["Return policy", "/return-policy"], ["Shipping policy", "/shipping-policy"],
+  ["Terms & conditions", "/terms"],
+] as const;
+
+const popularLinks = [
+  ["Comfort patches", "/shop?category=pain-and-comfort"],
+  ["Everyday skincare", "/shop?category=skincare"],
+  ["Wardrobe accessories", "/shop?category=body-and-wardrobe"],
+  ["Nasal supports", "/shop?category=nasal-and-sleep"],
+  ["Cooling therapy", "/shop?concern=migraine"],
+] as const;
 
 export function Footer() {
-  const categories = useStoreCategories();
-  const { user, loading } = useAuth();
-
-  return (
-    <footer className="footer">
-      <div className="container footer-inner">
-        <div className="footer-brand">
-          <Link href="/" aria-label="Orionix home">
+  return <footer className="store-footer">
+    <div className="container">
+      <div className="store-footer-grid">
+        <div className="store-footer-brand">
+          <Link href="/" className="store-footer-logo" aria-label="Orionix home">
             <img src="/reference/orionix-wordmark.svg" alt="Orionix" />
           </Link>
-          <p>
-            Stick-on patches and everyday personal care, made for daily life.
-          </p>
+          <h2>Orionix</h2>
+          <p>Orionix offers trusted personal care and wellness essentials, from skincare solutions to comfort accessories. We help you look and feel your best every day.</p>
         </div>
-        <div className="footer-links">
-          <h2>Shop</h2>
-          <Link href="/shop">All products</Link>
-          {categories.map((category) => (
-            <Link key={category.slug} href={`/shop?category=${encodeURIComponent(category.slug)}`}>
-              {category.name}
-            </Link>
-          ))}
-        </div>
-        <div className="footer-links">
-          <h2>Explore</h2>
-          <Link href="/#categories">Shop by category</Link>
-          <Link href="/#questions">Questions</Link>
-          {!loading && user?.role !== "ADMIN" && <Link href="/cart">Your bag</Link>}
-        </div>
-        <div className="footer-links">
-          <h2>Information</h2>
-          <Link href="/about">About us</Link>
-          <Link href="/privacy-policy">Privacy policy</Link>
-          <Link href="/return-policy">Return policy</Link>
-          <Link href="/shipping-policy">Shipping policy</Link>
-          <Link href="/terms">Terms of service</Link>
+        <nav className="store-footer-links" aria-label="Useful links">
+          <h2>Useful links</h2>
+          {informationLinks.map(([label, href]) => <Link key={href} href={href}>{label}</Link>)}
+          <Link href="/help-support">Help & support</Link>
+        </nav>
+        <div className="store-footer-contact">
+          <h2>Contact us</h2>
+          <ContactDetails />
         </div>
       </div>
-      <div className="container footer-bottom">
-        Â© {new Date().getFullYear()} Orionix. All rights reserved.
+      <div className="store-footer-popular">
+        <strong>Explore the collection</strong>
+        <Link href="/shop">All products</Link>
+        {popularLinks.map(([label, href]) => <Link key={href} href={href}>{label}</Link>)}
       </div>
-    </footer>
-  );
+    </div>
+    <div className="store-footer-end"><div className="container">
+      <span>© {new Date().getFullYear()} Orionix. All rights reserved.</span>
+      <a href="#top"><ArrowUp size={16} /> Go to top</a>
+    </div></div>
+  </footer>;
 }

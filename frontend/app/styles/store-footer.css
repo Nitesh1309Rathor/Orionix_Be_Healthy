@@ -1,0 +1,34 @@
+.store-footer { background: #eef1ed; color: #29483e; padding-top: clamp(38px, 5vw, 76px); }
+.store-footer-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(150px, .8fr) minmax(240px, 1fr); gap: clamp(24px, 5vw, 80px); padding-bottom: 38px; }
+.store-footer-brand { max-width: 520px; }
+.store-footer-logo { display: inline-flex; align-items: center; justify-content: center; background: #083a36; border-radius: 8px; padding: 15px 17px; }
+.store-footer-logo img { width: 105px; height: auto; }
+.store-footer-brand h2 { margin: 24px 0 8px; font-size: 25px; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; }
+.store-footer-brand p, .store-footer .contact-details, .store-footer-links { font-size: 14px; line-height: 1.65; }
+.store-footer-brand p { color: #526960; }
+.store-footer-grid h2:not(.store-footer-brand h2), .support-panel h2 { font-size: 16px; font-weight: 700; margin-bottom: 14px; color: #173f36; }
+.store-footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: 9px; }
+.store-footer-links h2 { margin-bottom: 3px !important; }
+.contact-details { display: grid; gap: 9px; margin: 0; }
+.contact-details div { display: flex; flex-wrap: wrap; column-gap: 7px; }
+.contact-details dt { font-weight: 600; }
+.contact-details dd { margin: 0; overflow-wrap: anywhere; }
+.store-footer a:not(.store-footer-logo):hover, .support-page a:hover { color: #08735d; text-decoration: underline; }
+.store-footer a:focus-visible, .support-page a:focus-visible { outline: 2px solid #16846d; outline-offset: 3px; }
+.store-footer-popular { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 0; padding: 18px 0 25px; border-top: 1px solid #b9cbc0; font-size: 13px; }
+.store-footer-popular strong { margin-right: 16px; }
+.store-footer-popular a + a { border-left: 1px solid #b9cbc0; }
+.store-footer-popular a { padding: 0 12px; }
+.store-footer-end { background: #f8f9f5; border-top: 1px solid #d9e2d9; }
+.store-footer-end .container { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-top: 16px; padding-bottom: 16px; font-size: 12px; color: #526960; }
+.store-footer-end a, .account-menu-panel .account-support-link { display: flex; align-items: center; gap: 7px; }
+.account-menu-panel .account-support-link { border-top: 1px solid #dce8df; border-radius: 0 0 8px 8px; margin-top: 5px; }
+.support-page { max-width: 1050px; padding-top: 48px; padding-bottom: 72px; min-height: 65vh; }
+.support-panel { background: white; border: 1px solid #dce8df; border-radius: 18px; padding: clamp(20px, 4vw, 36px); margin-top: 16px; }
+.support-links { display: flex; flex-wrap: wrap; gap: 12px 24px; }
+@media (max-width: 760px) {
+  .store-footer-grid { grid-template-columns: 1fr 1fr; }
+  .store-footer-brand { grid-column: 1 / -1; }
+  .store-footer-contact { grid-column: 1 / -1; }
+  .support-page { padding-top: 30px; }
+}
