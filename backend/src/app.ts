@@ -12,6 +12,7 @@ import categoryRouter from "./routes/category.route.js";
 import healthRouter from "./routes/health.route.js";
 import { config } from "./config/env.js";
 import { listPublic as listPublicReviews } from "./controller/customer-review.controller.js";
+import { webhook as deliveryWebhook } from "./controller/shipping.controller.js";
 
 const app = express();
 app.disable("x-powered-by");
@@ -20,6 +21,7 @@ if (config.TRUST_PROXY_HOPS > 0) app.set("trust proxy", config.TRUST_PROXY_HOPS)
 app.set("json replacer", (_key: string, value: unknown) => (typeof value === "bigint" ? value.toString() : value));
 app.use(express.json({ limit: "100kb" }));
 app.use(checkOrigin);
+app.post("/api/delivery/updates", deliveryWebhook);
 app.use("/api/auth", authRouter);
 app.use("/api/cart", cartRouter);
 app.use("/api/orders", orderRouter);

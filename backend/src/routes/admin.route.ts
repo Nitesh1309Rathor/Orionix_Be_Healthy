@@ -4,6 +4,7 @@ import { requireAuth, requireAdmin } from '../middlewares/auth.middleware.js';
 import * as admin from '../controller/admin-catalogue.controller.js';
 import { maxProductImageBytes, uploadProductImage, uploadReviewImage } from '../controller/product-image.controller.js';
 import * as reviews from '../controller/customer-review.controller.js';
+import * as shipping from '../controller/shipping.controller.js';
 
 const adminRouter = Router();
 adminRouter.use(requireAuth, requireAdmin);
@@ -14,6 +15,10 @@ adminRouter.post('/reviews', reviews.save);
 adminRouter.patch('/reviews/:id', reviews.save);
 adminRouter.delete('/reviews/:id', reviews.remove);
 adminRouter.get('/orders', orders.listAdmin);
+adminRouter.get('/shipping/config', shipping.shippingConfig);
+adminRouter.post('/orders/:orderNumber/shipping', shipping.book);
+adminRouter.post('/orders/:orderNumber/shipping/retry', shipping.retry);
+adminRouter.post('/orders/:orderNumber/shipping/reconcile', shipping.reconcile);
 adminRouter.patch('/orders/:orderNumber/status', orders.changeStatus);
 adminRouter.patch('/orders/:orderNumber/payment', orders.collectPayment);
 adminRouter.get('/products', admin.listProducts);

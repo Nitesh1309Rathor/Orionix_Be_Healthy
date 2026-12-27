@@ -4,12 +4,19 @@ import { CartError } from "./cart.service.js";
 import type { z } from "zod";
 import type { placeOrderSchema } from "../lib/order.schema.js";
 import { validateDeliveryAddress } from "../lib/address.schema.js";
+import { shippingEnabled } from "./shiprocket-client.js";
+import type { Parcel } from "../lib/shipping.schema.js";
 
 type PlaceOrder = z.infer<typeof placeOrderSchema>;
 const orderDetails = {
   items: { include: { product: { select: { images: { take: 1, orderBy: { position: "asc" }, select: { url: true } } } } } },
   payments: true,
   shipments: true,
+  shippingJob: true,
+} as const;
+const customerOrderDetails = {
+  ...orderDetails,
+  shippingJob: { select: { state: true, awb: true, courier: true, trackingStatus: true } },
 } as const;
 
 async function transaction<T>(work: (tx: Prisma.TransactionClient) => Promise<T>): Promise<T> {
@@ -62,10 +69,10 @@ export async function placeCodOrder(userId: bigint, email: string, input: PlaceO
 }
 
 export function listCustomerOrders(userId: bigint) {
-  return prisma.order.findMany({ where: { userId }, include: orderDetails, orderBy: { createdAt: "desc" } });
+  return prisma.order.findMany({ where: { userId }, include: customerOrderDetails, orderBy: { createdAt: "desc" } });
 }
 export function getCustomerOrder(userId: bigint, orderNumber: string) {
-  return prisma.order.findFirst({ where: { userId, orderNumber }, include: orderDetails });
+  return prisma.order.findFirst({ where: { userId, orderNumber }, include: customerOrderDetails });
 }
 export function listAdminOrders() {
   return prisma.order.findMany({ include: orderDetails, orderBy: { createdAt: "desc" } });
@@ -78,25 +85,34 @@ const nextStatuses: Record<string, string[]> = {
   SHIPPED: ["DELIVERED"], DELIVERED: [], CANCELLED: [], RETURNED: [],
 };
 
-export function updateOrderStatus(orderNumber: string, status: string, customerId?: bigint) {
+export function updateOrderStatus(orderNumber: string, status: string, customerId?: bigint, parcel?: Parcel) {
   return transaction(async (tx) => {
     const order = await tx.order.findUnique({ where: { orderNumber }, include: orderDetails });
     if (!order || (customerId !== undefined && order.userId !== customerId)) throw new CartError(404, "Order not found");
     if (customerId !== undefined && (status !== "CANCELLED" || order.paymentMethod !== "COD")) throw new CartError(409, "This order cannot be cancelled online");
     if (order.status === status) return order;
+    if (shippingEnabled() && status !== "CONFIRMED" && order.status === "PENDING" && status !== "CANCELLED") throw new CartError(409, "Confirm the order to book delivery first.");
     if (!nextStatuses[order.status]?.includes(status)) throw new CartError(409, "This order status change is not allowed");
     if (customerId !== undefined && !["PENDING", "CONFIRMED", "PROCESSING"].includes(order.status)) throw new CartError(409, "This order cannot be cancelled online");
     if (status === "CANCELLED") {
+      if (order.shippingJob && !["QUEUED", "STOPPED"].includes(order.shippingJob.state)) throw new CartError(409, "Shipment booking has started. Contact support to cancel this order.");
+      if (order.shippingJob) await tx.shippingJob.update({ where: { orderId: order.id }, data: { state: "STOPPED" } });
       if (order.payments.some((payment) => payment.status === "PAID")) throw new CartError(409, "A paid order cannot be cancelled here");
       for (const item of order.items) if (item.productId) await tx.product.update({ where: { id: item.productId }, data: { stock: { increment: item.quantity } } });
       await tx.payment.updateMany({ where: { orderId: order.id, status: "PENDING" }, data: { status: "CANCELLED" } });
+    }
+    if (order.shippingJob && !["CANCELLED", "CONFIRMED"].includes(status)) throw new CartError(409, "Shipment stages are updated by Shiprocket.");
+    if (status === "CONFIRMED" && shippingEnabled() && !order.shippingJob) {
+      if (!parcel) throw new CartError(400, "Enter the packed parcel weight and dimensions.");
+      await tx.shippingJob.create({ data: { orderId: order.id, ...parcel } });
     }
     return tx.order.update({ where: { id: order.id }, data: { status: status as "CONFIRMED" | "PROCESSING" | "SHIPPED" | "DELIVERED" | "CANCELLED" }, include: orderDetails });
   });
 }
 
-export function cancelCustomerOrder(userId: bigint, orderNumber: string) {
-  return updateOrderStatus(orderNumber, "CANCELLED", userId);
+export async function cancelCustomerOrder(userId: bigint, orderNumber: string) {
+  await updateOrderStatus(orderNumber, "CANCELLED", userId);
+  return getCustomerOrder(userId, orderNumber);
 }
 
 export function markCodPaid(orderNumber: string) {
