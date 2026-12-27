@@ -111,6 +111,12 @@ export type CheckoutPreview = {
 };
 
 export type OrderStatus = "PENDING" | "CONFIRMED" | "PROCESSING" | "SHIPPED" | "DELIVERED" | "CANCELLED" | "RETURNED";
+export type Parcel = { weightKg: number; lengthCm: number; breadthCm: number; heightCm: number };
+export type ShippingJob = Partial<Parcel> & {
+  state: string; failedStep: string | null; error: string | null; awb: string | null;
+  courier: string | null; trackingStatus: string | null; trackingCode: number | null; pickupDate: string | null;
+  shipmentId?: string | null;
+};
 export type Order = {
   id: string;
   orderNumber: string;
@@ -131,5 +137,6 @@ export type Order = {
   totalPaise: number;
   items: { id: string; productName: string; unitPricePaise: number; quantity: number; product?: { images: { url: string }[] } | null }[];
   payments: { id: string; status: string; method: string }[];
+  shippingJob?: ShippingJob | null;
 };
 
