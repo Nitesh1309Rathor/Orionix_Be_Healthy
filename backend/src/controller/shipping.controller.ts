@@ -1,5 +1,5 @@
-import { timingSafeEqual } from "node:crypto";
 import type { NextFunction, Request, Response } from "express";
+import { webhookAuthResult } from "../lib/webhook-auth.js";
 import { parcelSchema } from "../lib/shipping.schema.js";
 import { z } from "zod";
 import { queueExistingOrder, retryBooking, reconcileBooking, shippingAvailable, wakeTracking } from "../services/shipping.service.js";
@@ -34,12 +34,18 @@ export async function reconcile(req: Request, res: Response, next: NextFunction)
   } catch (error) { return next(error); }
 }
 
+const lastWebhookWarning = new Map<string, number>();
+
 export async function webhook(req: Request, res: Response, next: NextFunction) {
-  const secret = process.env.SHIPROCKET_WEBHOOK_SECRET;
-  const supplied = req.get("x-api-key") ?? "";
-  const a = Buffer.from(secret ?? "");
-  const b = Buffer.from(supplied);
-  if (!a.length || a.length !== b.length || !timingSafeEqual(a, b)) return res.sendStatus(401);
+  const auth = webhookAuthResult(process.env.SHIPROCKET_WEBHOOK_SECRET, req.get("x-api-key"));
+  if (auth !== "accepted") {
+    const now = Date.now();
+    if (now - (lastWebhookWarning.get(auth) ?? 0) > 60_000) {
+      console.warn("Delivery webhook authentication rejected: " + auth);
+      lastWebhookWarning.set(auth, now);
+    }
+    return res.sendStatus(401);
+  }
   const awb = String(req.body?.awb ?? "");
   // Shiprocket sends this dummy AWB when saving the webhook configuration.
   if (awb === "123456" || !/^[a-zA-Z0-9]{5,40}$/.test(awb)) return res.sendStatus(200);
