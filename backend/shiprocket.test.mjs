@@ -10,6 +10,14 @@ process.env.SHIPROCKET_PICKUP_LOCATION = "Test";
 const { parcelSchema } = await import("./dist/lib/shipping.schema.js");
 const { orderStageForShipment } = await import("./dist/services/shipping.service.js");
 const { shiprocketCall } = await import("./dist/services/shiprocket-client.js");
+const { webhookAuthResult } = await import("./dist/lib/webhook-auth.js");
+
+test("webhook authentication distinguishes configuration problems without exposing secrets", () => {
+  assert.equal(webhookAuthResult(undefined, "example"), "secret_missing");
+  assert.equal(webhookAuthResult("example", undefined), "header_missing");
+  assert.equal(webhookAuthResult("example", "different"), "token_mismatch");
+  assert.equal(webhookAuthResult("example", "example"), "accepted");
+});
 
 test("parcel requires positive packed measurements", () => {
   assert.equal(parcelSchema.safeParse({ weightKg: 0.5, lengthCm: 10, breadthCm: 8, heightCm: 4 }).success, true);
