@@ -5,10 +5,12 @@ if (process.env.BUILD_FRONTEND === 'true') {
     throw new Error('API_ORIGIN and npm are required to build the frontend.');
   }
 
-  const result = spawnSync(process.execPath, [process.env.npm_execpath, 'run', 'build', '--workspace', 'frontend'], {
-    stdio: 'inherit',
-    env: process.env,
-  });
-  if (result.error) throw result.error;
-  process.exit(result.status ?? 1);
+  for (const workspace of ['backend', 'frontend']) {
+    const result = spawnSync(process.execPath, [process.env.npm_execpath, 'run', 'build', '--workspace', workspace], {
+      stdio: 'inherit',
+      env: process.env,
+    });
+    if (result.error) throw result.error;
+    if (result.status !== 0) process.exit(result.status ?? 1);
+  }
 }

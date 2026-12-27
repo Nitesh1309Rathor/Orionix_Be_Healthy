@@ -9,7 +9,7 @@
     "postinstall": "node scripts/build-frontend.mjs",
     "dev": "concurrently -k -n api,web -c blue,magenta \"npm run dev --workspace backend\" \"npm run dev --workspace frontend\"",
     "build": "npm run build --workspace frontend && npm run build --workspace backend",
-    "start": "concurrently -k -n api,web -c blue,magenta \"npm run start --workspace backend\" \"npm run start --workspace frontend\"",
+    "start": "npm run start --workspace frontend",
     "db:migrate": "npm run db:migrate --workspace backend",
     "db:generate": "npm run db:generate --workspace backend",
     "db:migrate:dev": "npm run db:migrate:dev --workspace backend",
