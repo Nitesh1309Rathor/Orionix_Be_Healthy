@@ -55,8 +55,22 @@ The customer can see the courier and AWB in order details. COD collection is
 still marked separately by the admin. Delivery exceptions remain visible in
 the admin tracking status for follow-up.
 
-Once booking starts, online cancellation is blocked. Handle cancellation in
-Shiprocket and review the order and stock manually if needed. A booking with
+Once booking starts, online cancellation is blocked. Cancel the order in
+Shiprocket first. Cancelling a shipment alone leaves the Shiprocket order open.
+In Orionix admin, use **Sync cancelled order** to verify the Shiprocket order
+and reconcile it. The backend verifies the provider and store order IDs and a
+final cancelled order status before marking an eligible unpaid Orionix order
+cancelled, cancelling its pending payment and restoring stock once. Paid,
+shipped and delivered orders require manual review. This read-only verification
+works while booking is disabled, provided the Shiprocket API credentials have
+permission to list orders. When booking is enabled, the tracking worker also
+checks cancellations for pickup-stage jobs on its regular polling cycle.
+
+The worker requires a running backend process. If the host stops idle
+processes, polling may be delayed until the app starts again. Verify the hosting
+behavior before relying on automatic updates.
+
+A booking with
 an uncertain result is paused to avoid duplicate charges. Check Shiprocket
 before retrying. For an existing shipment, enter its AWB in the reconciliation
 form and confirm whether pickup was requested. The backend verifies the AWB

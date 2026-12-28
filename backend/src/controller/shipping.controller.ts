@@ -4,6 +4,7 @@ import { parcelSchema } from "../lib/shipping.schema.js";
 import { z } from "zod";
 import { queueExistingOrder, retryBooking, reconcileBooking, shippingAvailable, wakeTracking } from "../services/shipping.service.js";
 import { getAdminOrder } from "../services/shipping-order.js";
+import { reconcileCancelledOrder } from "../services/shipping-cancellation.js";
 
 export function shippingConfig(_req: Request, res: Response) {
   return res.set("Cache-Control", "no-store").json({ enabled: shippingAvailable() });
@@ -22,6 +23,13 @@ export async function retry(req: Request, res: Response, next: NextFunction) {
   try {
     await retryBooking(req.params.orderNumber);
     return res.status(202).json(await getAdminOrder(req.params.orderNumber));
+  } catch (error) { return next(error); }
+}
+
+export async function syncCancellation(req: Request, res: Response, next: NextFunction) {
+  try {
+    await reconcileCancelledOrder(req.params.orderNumber);
+    return res.set("Cache-Control", "no-store").json(await getAdminOrder(req.params.orderNumber));
   } catch (error) { return next(error); }
 }
 

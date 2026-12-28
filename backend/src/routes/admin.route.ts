@@ -18,6 +18,7 @@ adminRouter.get('/orders', orders.listAdmin);
 adminRouter.get('/shipping/config', shipping.shippingConfig);
 adminRouter.post('/orders/:orderNumber/shipping', shipping.book);
 adminRouter.post('/orders/:orderNumber/shipping/retry', shipping.retry);
+adminRouter.post('/orders/:orderNumber/shipping/sync-cancellation', shipping.syncCancellation);
 adminRouter.post('/orders/:orderNumber/shipping/reconcile', shipping.reconcile);
 adminRouter.patch('/orders/:orderNumber/status', orders.changeStatus);
 adminRouter.patch('/orders/:orderNumber/payment', orders.collectPayment);

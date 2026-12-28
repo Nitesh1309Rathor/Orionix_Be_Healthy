@@ -11,6 +11,17 @@ const { parcelSchema } = await import("./dist/lib/shipping.schema.js");
 const { orderStageForShipment } = await import("./dist/services/shipping.service.js");
 const { shiprocketCall } = await import("./dist/services/shiprocket-client.js");
 const { webhookAuthResult } = await import("./dist/lib/webhook-auth.js");
+const { providerOrderIsCancelled } = await import("./dist/services/shipping-cancellation.js");
+
+test("cancellation requires the exact cancelled provider order, not merely a cancelled shipment", () => {
+  const item = { id: 123, channel_order_id: "ORX-1", status: "CANCELED" };
+  assert.equal(providerOrderIsCancelled({ data: [item] }, "123", "ORX-1"), true);
+  assert.equal(providerOrderIsCancelled({ data: [{ ...item, status: "NEW", shipments: [{ status: "CANCELLED" }] }] }, "123", "ORX-1"), false);
+  assert.equal(providerOrderIsCancelled({ data: [{ ...item, status: "CANCELLATION REQUESTED" }] }, "123", "ORX-1"), false);
+  assert.equal(providerOrderIsCancelled({ data: [item] }, "124", "ORX-1"), false);
+  assert.equal(providerOrderIsCancelled({ data: [item] }, "123", "ORX-2"), false);
+  assert.equal(providerOrderIsCancelled({ data: [item, item] }, "123", "ORX-1"), false);
+});
 
 test("webhook authentication distinguishes configuration problems without exposing secrets", () => {
   assert.equal(webhookAuthResult(undefined, "example"), "secret_missing");

@@ -9,13 +9,13 @@ const settingsSchema = z.object({
 
 export const shippingEnabled = () => process.env.SHIPROCKET_ENABLED === "true";
 
-export function shippingSettings() {
+export function shippingSettings(readOnly = false) {
   const result = settingsSchema.safeParse({
     email: process.env.SHIPROCKET_EMAIL,
     password: process.env.SHIPROCKET_PASSWORD,
     pickup: process.env.SHIPROCKET_PICKUP_LOCATION,
   });
-  if (!shippingEnabled() || !result.success) throw new Error("Shiprocket is disabled or its server settings are incomplete.");
+  if ((!readOnly && !shippingEnabled()) || !result.success) throw new Error("Shiprocket is disabled or its server settings are incomplete.");
   return result.data;
 }
 
@@ -35,11 +35,11 @@ async function call(path: string, body?: unknown, token?: string): Promise<Recor
   return data;
 }
 
-async function token() {
+async function token(readOnly = false) {
   if (cached && cached.until > Date.now()) return cached.token;
   if (!login) {
     login = (async () => {
-      const settings = shippingSettings();
+      const settings = shippingSettings(readOnly);
       const result = await call("/auth/login", { email: settings.email, password: settings.password });
       if (typeof result.token !== "string" || !result.token) throw new Error("Shiprocket authentication failed.");
       cached = { token: result.token, until: Date.now() + 12 * 60 * 60 * 1000 };
@@ -52,5 +52,13 @@ async function token() {
 export async function shiprocketCall(path: string, body?: unknown) {
   const auth = await token();
   try { return await call(path, body, auth); }
+  catch (error) { cached = undefined; throw error; }
+}
+
+// Read-only lookup remains available while booking is disabled.
+export async function lookupShiprocketOrder(channelOrderId: string) {
+  const auth = await token(true);
+  const query = new URLSearchParams({ filter_by: "channel_order_id", filter: channelOrderId });
+  try { return await call(`/orders?${query}`, undefined, auth); }
   catch (error) { cached = undefined; throw error; }
 }
