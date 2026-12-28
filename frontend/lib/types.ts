@@ -116,6 +116,7 @@ export type ShippingJob = Partial<Parcel> & {
   state: string; failedStep: string | null; error: string | null; awb: string | null;
   courier: string | null; trackingStatus: string | null; trackingCode: number | null; pickupDate: string | null;
   shipmentId?: string | null;
+  providerOrderId?: string | null;
 };
 export type Order = {
   id: string;

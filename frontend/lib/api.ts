@@ -59,6 +59,7 @@ export const api = {
   shippingConfig: () => request<{ enabled: boolean }>("/admin/shipping/config", { cache: "no-store" }),
   bookShipping: (number: string, parcel: Parcel) => request<Order>(`/admin/orders/${encodeURIComponent(number)}/shipping`, { method: "POST", body: JSON.stringify(parcel) }),
   retryShipping: (number: string) => request<Order>(`/admin/orders/${encodeURIComponent(number)}/shipping/retry`, { method: "POST" }),
+  syncShippingCancellation: (number: string) => request<Order>(`/admin/orders/${encodeURIComponent(number)}/shipping/sync-cancellation`, { method: "POST" }),
   reconcileShipping: (number: string, awb: string, pickupRequested: boolean) => request<Order>(`/admin/orders/${encodeURIComponent(number)}/shipping/reconcile`, { method: "POST", body: JSON.stringify({ awb, pickupRequested }) }),
   collectCodPayment: (number: string) => request<Order>(`/admin/orders/${encodeURIComponent(number)}/payment`, { method: "PATCH", body: JSON.stringify({ status: "PAID" }) }),
   adminProducts: () => request<AdminProduct[]>("/admin/products", { cache: "no-store" }),

@@ -123,6 +123,9 @@ export function AdminOrders() {
       {selected.shippingJob.awb && <p>AWB · {selected.shippingJob.awb}</p>}
       {selected.shippingJob.pickupDate && <p>Pickup · {selected.shippingJob.pickupDate}</p>}
       {selected.shippingJob.error && <p role="alert" className="admin-error">{selected.shippingJob.error}</p>}
+      {!["CANCELLED", "DELIVERED", "SHIPPED", "RETURNED"].includes(selected.status) && selected.shippingJob.providerOrderId && <Button variant="outline" disabled={busy} onClick={() => {
+        if (window.confirm("Check Shiprocket for order cancellation? If confirmed, this cancels the Orionix order and returns its items to stock.")) void update(() => api.syncShippingCancellation(selected.orderNumber));
+      }}>Sync cancelled order</Button>}
       {selected.shippingJob.state === "REVIEW" && (["CONFIG", "CREATE", "ASSIGN_REJECTED"].includes(selected.shippingJob.failedStep ?? "") || (selected.shippingJob.failedStep === "INTERRUPTED" && !selected.shippingJob.shipmentId)
         ? <Button variant="outline" disabled={busy} onClick={() => { if (window.confirm("Check Shiprocket for this order first. Retry booking now?")) void update(() => api.retryShipping(selected.orderNumber)); }}>Retry booking</Button>
         : <p>Check this shipment in Shiprocket before taking further action. Automatic retries are paused to avoid duplicate charges.</p>)}

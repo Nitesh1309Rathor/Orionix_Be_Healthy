@@ -3,6 +3,7 @@ import { CartError } from "./cart.service.js";
 import { shiprocketCall, shippingEnabled, shippingSettings } from "./shiprocket-client.js";
 import type { Parcel } from "../lib/shipping.schema.js";
 import { Prisma } from "@prisma/client";
+import { reconcileCancelledOrder } from "./shipping-cancellation.js";
 
 const minute = 60_000;
 const running = ["CREATING", "ASSIGNING", "PICKING"];
@@ -129,6 +130,15 @@ async function syncTracking(id: bigint) {
   const claim = await prisma.shippingJob.updateMany({ where: { id, state: "PICKUP", nextCheckAt: { lte: new Date() } }, data: { nextCheckAt: new Date(Date.now() + 15 * minute) } });
   if (!claim.count) return;
   try {
+    const order = await prisma.order.findUnique({ where: { id: job.orderId }, select: { orderNumber: true } });
+    if (order) {
+      try {
+        await reconcileCancelledOrder(order.orderNumber);
+        return;
+      } catch (error) {
+        if (!(error instanceof CartError) || error.status !== 409) console.warn("Shiprocket order cancellation verification failed; tracking will continue.");
+      }
+    }
     const result = await shiprocketCall("/courier/track/awb/" + encodeURIComponent(job.awb));
     const data = (Array.isArray(result) ? result[0] : result).tracking_data;
     const track = data?.shipment_track?.[0];
@@ -136,17 +146,21 @@ async function syncTracking(id: bigint) {
     if (Number(data?.track_status) !== 1 || !Number.isInteger(code) || !track || String(track.awb_code) !== job.awb) throw new Error("Tracking is not available yet.");
     const stage = orderStageForShipment(code);
     await prisma.$transaction(async tx => {
-      await tx.shippingJob.update({ where: { id }, data: {
+      const updated = await tx.shippingJob.updateMany({ where: { id, state: "PICKUP" }, data: {
         state: code === 7 ? "DELIVERED" : "PICKUP",
         trackingCode: code, trackingStatus: String(track.current_status || "Tracking updated").slice(0, 100),
         courier: typeof track.courier_name === "string" ? track.courier_name : job.courier,
         error: null, nextCheckAt: code === 7 ? null : new Date(Date.now() + 15 * minute),
       } });
+      if (!updated.count) return;
       if (stage === "SHIPPED") await tx.order.updateMany({ where: { id: job.orderId, status: { in: ["CONFIRMED", "PROCESSING"] } }, data: { status: "SHIPPED" } });
       if (stage === "DELIVERED") await tx.order.updateMany({ where: { id: job.orderId, status: { in: ["CONFIRMED", "PROCESSING", "SHIPPED"] } }, data: { status: "DELIVERED" } });
     });
-  } catch {
-    await prisma.shippingJob.update({ where: { id }, data: { error: "Tracking sync failed. The system will retry automatically." } });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
+    const code = /^Shiprocket request failed \(HTTP (\d{3})\)\.$/.exec(message)?.[1];
+    const detail = code ? `Shiprocket tracking request failed (HTTP ${code}).` : "Shiprocket tracking data could not be verified.";
+    await prisma.shippingJob.updateMany({ where: { id, state: "PICKUP" }, data: { error: `${detail} The system will retry automatically.` } });
   }
 }
 
