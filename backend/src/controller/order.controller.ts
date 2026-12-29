@@ -2,6 +2,8 @@ import type { NextFunction, Request, Response } from "express";
 import { placeOrderSchema, statusSchema, paymentSchema } from "../lib/order.schema.js";
 import * as orders from "../services/order.service.js";
 import { readGuestCartCookie } from "../middlewares/cart.middleware.js";
+import { processAdminOrderNotifications, notificationEmailConfigured } from "../services/admin-order-notification.service.js";
+import prisma from "../lib/prisma.js";
 
 export async function place(req: Request, res: Response, next: NextFunction) {
   const input = placeOrderSchema.safeParse(req.body);
@@ -10,11 +12,22 @@ export async function place(req: Request, res: Response, next: NextFunction) {
   try {
     const user = res.locals.user;
     const order = await orders.placeCodOrder(user.id, user.email, input.data);
+    void processAdminOrderNotifications();
     res.set("Cache-Control", "no-store");
     return res.status(201).json(order);
   } catch (error) {
     return next(error);
   }
+}
+export async function adminNotificationSummary(_req: Request, res: Response, next: NextFunction) {
+  try {
+    const [pendingOrders, emailNeedsReview, emailRetrying] = await Promise.all([
+      prisma.order.count({ where: { status: "PENDING" } }),
+      prisma.adminOrderNotification.count({ where: { status: "REVIEW" } }),
+      prisma.adminOrderNotification.count({ where: { status: "PENDING", lastError: { not: null } } }),
+    ]);
+    return res.set("Cache-Control", "no-store").json({ pendingOrders, emailConfigured: notificationEmailConfigured(), emailNeedsReview, emailRetrying });
+  } catch (error) { return next(error); }
 }
 export async function listMine(_req: Request, res: Response, next: NextFunction) {
   try {

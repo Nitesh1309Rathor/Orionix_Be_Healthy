@@ -27,6 +27,8 @@ export function AdminDashboard() {
   const [query, setQuery] = useState("");
   const [productForm, setProductForm] = useState<AdminProduct | "new" | null>(null);
   const [categoryForm, setCategoryForm] = useState<Category | "new" | null>(null);
+  const [orderAlerts, setOrderAlerts] = useState<{ pendingOrders: number; emailConfigured: boolean; emailNeedsReview: number; emailRetrying: number } | null>(null);
+  const [orderAlertsError, setOrderAlertsError] = useState(false);
 
   const load = useCallback(async () => {
     setStatus("Loading dashboard...");
@@ -43,6 +45,26 @@ export function AdminDashboard() {
   useEffect(() => {
     if (user?.role === "ADMIN") void load();
   }, [user, load]);
+
+  useEffect(() => {
+    if (user?.role !== "ADMIN") return;
+    let active = true;
+    let inFlight = false;
+    async function refreshOrderAlerts() {
+      if (inFlight || document.hidden) return;
+      inFlight = true;
+      try {
+        const summary = await api.adminOrderNotifications();
+        if (active) { setOrderAlerts(summary); setOrderAlertsError(false); }
+      } catch { if (active) setOrderAlertsError(true); }
+      finally { inFlight = false; }
+    }
+    void refreshOrderAlerts();
+    const timer = window.setInterval(() => void refreshOrderAlerts(), 10000);
+    const onVisibility = () => { if (!document.hidden) void refreshOrderAlerts(); };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => { active = false; window.clearInterval(timer); document.removeEventListener("visibilitychange", onVisibility); };
+  }, [user]);
 
   useEffect(() => {
     if (user?.role !== "ADMIN" || status || productForm || categoryForm || tab === "orders") return;
@@ -130,6 +152,15 @@ export function AdminDashboard() {
 
   return (
     <AdminShell user={user} tab={tab} onTabChange={changeTab}>
+      <div className="admin-order-alerts" aria-live="polite">
+        {!!orderAlerts?.pendingOrders && <button type="button" className="admin-order-alert" onClick={() => changeTab("orders")}>
+          <strong>{orderAlerts.pendingOrders} {orderAlerts.pendingOrders === 1 ? "order needs" : "orders need"} confirmation</strong><span>View orders →</span>
+        </button>}
+        {orderAlerts && !orderAlerts.emailConfigured && <p className="admin-order-alert-warning">New-order email alerts are not configured.</p>}
+        {!!orderAlerts?.emailNeedsReview && <p className="admin-order-alert-warning">{orderAlerts.emailNeedsReview} order email {orderAlerts.emailNeedsReview === 1 ? "alert needs" : "alerts need"} review.</p>}
+        {!!orderAlerts?.emailRetrying && <p className="admin-order-alert-warning">Some order email alerts could not be sent and will be retried.</p>}
+        {orderAlertsError && <p className="admin-order-alert-warning">Could not refresh order alerts. Check your connection.</p>}
+      </div>
       <div className="dashboard-heading">
         <div>
           <h1>{title}</h1>

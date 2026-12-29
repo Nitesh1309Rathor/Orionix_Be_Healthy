@@ -15,6 +15,7 @@ adminRouter.post('/reviews', reviews.save);
 adminRouter.patch('/reviews/:id', reviews.save);
 adminRouter.delete('/reviews/:id', reviews.remove);
 adminRouter.get('/orders', orders.listAdmin);
+adminRouter.get('/order-notifications/summary', orders.adminNotificationSummary);
 adminRouter.get('/shipping/config', shipping.shippingConfig);
 adminRouter.post('/orders/:orderNumber/shipping', shipping.book);
 adminRouter.post('/orders/:orderNumber/shipping/retry', shipping.retry);

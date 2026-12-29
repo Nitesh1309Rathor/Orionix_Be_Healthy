@@ -62,6 +62,7 @@ export async function placeCodOrder(userId: bigint, email: string, input: PlaceO
       status: "PENDING", paymentMethod: "COD", subtotalPaise: subtotal, shippingPaise: 0, discountPaise: 0, totalPaise: subtotal,
       items: { create: cart.items.map((item) => ({ productId: item.productId, productName: item.product.name, productSku: item.product.sku, unitPricePaise: item.product.pricePaise, quantity: item.quantity })) },
       payments: { create: { method: "COD", status: "PENDING", amountPaise: subtotal, currency: "INR" } },
+      adminNotification: { create: {} },
     }, include: orderDetails });
     await tx.cartItem.deleteMany({ where: { cartId: cart.id } });
     return order;

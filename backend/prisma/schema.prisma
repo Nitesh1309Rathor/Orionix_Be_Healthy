@@ -240,10 +240,34 @@ model Order {
   payments           Payment[]
   shipments          Shipment[]
   shippingJob        ShippingJob?
+  adminNotification  AdminOrderNotification?
 
   @@index([userId, createdAt])
   @@index([status, createdAt])
   @@map("orders")
+}
+
+model AdminOrderNotification {
+  id             BigInt   @id @default(autoincrement())
+  orderId        BigInt   @unique @map("order_id")
+  order          Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  status         String   @default("PENDING")
+  recipient      String?
+  sender         String?
+  subject        String?
+  body           String?
+  htmlBody       String?  @map("html_body")
+  attempts       Int      @default(0)
+  firstAttemptAt DateTime? @map("first_attempt_at") @db.Timestamptz(6)
+  nextAttemptAt  DateTime @default(now()) @map("next_attempt_at") @db.Timestamptz(6)
+  lockedUntil    DateTime? @map("locked_until") @db.Timestamptz(6)
+  lockToken      String?  @map("lock_token")
+  lastError      String?  @map("last_error")
+  sentAt         DateTime? @map("sent_at") @db.Timestamptz(6)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([status, nextAttemptAt])
+  @@map("admin_order_notifications")
 }
 
 model OrderItem {
