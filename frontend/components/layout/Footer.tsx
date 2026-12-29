@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowUp } from "lucide-react";
 import { ContactDetails } from "@/components/layout/ContactDetails";
+import { contact } from "@/lib/storefront-config";
 
 const informationLinks = [
   ["About us", "/about"], ["Privacy policy", "/privacy-policy"],
@@ -34,6 +35,7 @@ export function Footer() {
         </nav>
         <div className="store-footer-contact">
           <h2>Contact us</h2>
+          <p className="store-footer-company">{contact.companyName}</p>
           <ContactDetails />
         </div>
       </div>

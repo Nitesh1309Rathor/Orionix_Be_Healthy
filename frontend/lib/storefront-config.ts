@@ -147,6 +147,7 @@ export const moments = [
 
 // Update store contact details and FAQ answers here when your policies change.
 export const contact = {
+  companyName: "Orionix Be Healthy Private Limited",
   phone: "+91 96675 85266",
   phoneLink: "+919667585266",
   email: "healthyorionixbe@gmail.com",
