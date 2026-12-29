@@ -55,6 +55,7 @@ export const api = {
   cancelOrder: (orderNumber: string) => request<Order>(`/orders/${encodeURIComponent(orderNumber)}/cancel`, { method: "POST" }),
   placeCodOrder: (addressId: string, requestId: string, items: { productId: string; quantity: number; pricePaise: number }[]) => request<Order>("/orders", { method: "POST", body: JSON.stringify({ addressId, requestId, items }) }),
   adminOrders: () => request<Order[]>("/admin/orders", { cache: "no-store" }),
+  adminOrderNotifications: () => request<{ pendingOrders: number; emailConfigured: boolean; emailNeedsReview: number; emailRetrying: number }>("/admin/order-notifications/summary", { cache: "no-store" }),
   updateOrderStatus: (number: string, status: OrderStatus, parcel?: Parcel) => request<Order>(`/admin/orders/${encodeURIComponent(number)}/status`, { method: "PATCH", body: JSON.stringify({ status, parcel }) }),
   shippingConfig: () => request<{ enabled: boolean }>("/admin/shipping/config", { cache: "no-store" }),
   bookShipping: (number: string, parcel: Parcel) => request<Order>(`/admin/orders/${encodeURIComponent(number)}/shipping`, { method: "POST", body: JSON.stringify(parcel) }),

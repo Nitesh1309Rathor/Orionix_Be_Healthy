@@ -21,6 +21,11 @@
 .dashboard-account { display: flex; align-items: center; gap: 8px; color: #32594e; font-size: 13px; font-weight: 600; }
 .dashboard-account::first-letter { text-transform: uppercase; }
 .dashboard-content { width: min(100%, 1500px); margin-inline: auto; padding: 34px; }
+.admin-order-alerts { display: grid; gap: 10px; }
+.admin-order-alert { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; width: 100%; margin-bottom: 16px; padding: 14px 18px; border: 1px solid #9ed5bf; border-radius: 12px; background: #e8f6ee; color: #164d3f; text-align: left; cursor: pointer; }
+.admin-order-alert span { font-size: 13px; font-weight: 600; text-decoration: underline; }
+.admin-order-alert:focus-visible { outline: 3px solid #247e65; outline-offset: 3px; }
+.admin-order-alert-warning { margin: 0 0 12px; padding: 12px 16px; border-radius: 10px; background: #fff2e4; color: #784824; font-size: 14px; }
 .dashboard-heading { margin-bottom: 27px; }
 .dashboard-heading h1 { color: #123c33; font-size: clamp(25px, 2.5vw, 32px); font-weight: 800; letter-spacing: -0.035em; }
 .dashboard-heading p, .dashboard-panel-heading p { margin-top: 6px; color: #7b8e84; font-size: 14px; }
