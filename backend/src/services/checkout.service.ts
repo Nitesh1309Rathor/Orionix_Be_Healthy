@@ -1,10 +1,12 @@
-import { getCart } from "./cart.service.js";
+import { getBuyNowProduct, getCart } from "./cart.service.js";
 import type { CartOwner } from "./cart.service.js";
+import { welcomeDiscountPaise } from "./welcome-offer.js";
 
 type Cart = Awaited<ReturnType<typeof getCart>>;
 type PaymentMethod = "COD" | "ONLINE";
 
 export function buildPreview(cart: Cart, paymentMethod: PaymentMethod) {
+  const discountPaise = paymentMethod === "COD" ? welcomeDiscountPaise(cart.subtotalPaise) : 0;
   const unavailableItems = cart.items
     .filter((item) => !item.available)
     .map((item) => ({
@@ -26,15 +28,15 @@ export function buildPreview(cart: Cart, paymentMethod: PaymentMethod) {
     items: cart.items,
     subtotalPaise: cart.subtotalPaise,
     shippingPaise: 0,
-    discountPaise: 0,
-    totalPaise: cart.subtotalPaise,
+    discountPaise,
+    totalPaise: cart.subtotalPaise - discountPaise,
     orderPlacementEnabled: issues.length === 0,
     issues,
     unavailableItems,
   };
 }
 
-export async function previewCheckout(owner: CartOwner, paymentMethod: PaymentMethod) {
-  const cart = await getCart(owner);
+export async function previewCheckout(owner: CartOwner, paymentMethod: PaymentMethod, buyNowProductId?: string) {
+  const cart = buyNowProductId ? await getBuyNowProduct(buyNowProductId) : await getCart(owner);
   return buildPreview(cart, paymentMethod);
 }

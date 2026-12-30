@@ -92,6 +92,7 @@ async function advance(id: bigint) {
         billing_email: order.email ?? "", billing_phone: order.phone.replace(/\D/g, "").slice(-10),
         shipping_is_billing: 1, payment_method: order.paymentMethod === "COD" ? "COD" : "Prepaid",
         sub_total: order.totalPaise / 100,
+        total_discount: order.discountPaise / 100,
         order_items: order.items.map(item => ({ name: item.productName, sku: item.productSku || "ITEM-" + item.id, units: item.quantity, selling_price: item.unitPricePaise / 100 })),
         length: job.lengthCm, breadth: job.breadthCm, height: job.heightCm, weight: job.weightKg,
       });

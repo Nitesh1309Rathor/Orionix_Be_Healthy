@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 
 const db = new URL(process.env.DATABASE_URL || 'postgresql://invalid/invalid');
-if (!['127.0.0.1', 'localhost'].includes(db.hostname) || !['/orionix_notification_test', '/orionix_notification_test_v2', '/orionix_notification_test_v3'].includes(db.pathname)) throw new Error('Use the dedicated local notification test database.');
+if (!['127.0.0.1', 'localhost'].includes(db.hostname) || !['/orionix_notification_test', '/orionix_notification_test_v2', '/orionix_notification_test_v3', '/orionix_welcome_test'].includes(db.pathname)) throw new Error('Use the dedicated local notification test database.');
 process.env.SHIPROCKET_ENABLED = 'false';
 process.env.RESEND_API_KEY = 'test-key';
 process.env.RESEND_FROM = 'Orionix <orders@example.test>';
@@ -45,7 +45,7 @@ test('new orders create one durable notification; failed emails retry without bl
   assert.match(notification.lastError, /503/);
   assert.equal((await prisma.order.findUniqueOrThrow({ where: { id: order.id } })).status, 'PENDING');
   process.env.ADMIN_ORDER_EMAIL = 'different@example.test';
-  await prisma.order.update({ where: { id: order.id }, data: { subtotalPaise: 35900, totalPaise: 35900 } });
+  await prisma.order.update({ where: { id: order.id }, data: { subtotalPaise: 35900, totalPaise: 30900 } });
   await prisma.adminOrderNotification.update({ where: { id: notification.id }, data: { nextAttemptAt: new Date(0) } });
   await Promise.all([processAdminOrderNotifications(), processAdminOrderNotifications()]);
   notification = await prisma.adminOrderNotification.findUniqueOrThrow({ where: { orderId: order.id } });

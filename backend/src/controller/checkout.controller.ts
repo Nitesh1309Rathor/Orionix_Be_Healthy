@@ -14,7 +14,7 @@ export async function preview(req: Request, res: Response, next: NextFunction) {
 
   try {
     const owner = res.locals.cartOwner as CartOwner;
-    const result = await previewCheckout(owner, input.data.paymentMethod);
+    const result = await previewCheckout(owner, input.data.paymentMethod, input.data.buyNowProductId);
     res.set("Cache-Control", "no-store");
     return res.json(result);
   } catch (error) {

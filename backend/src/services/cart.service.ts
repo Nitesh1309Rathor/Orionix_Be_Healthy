@@ -80,6 +80,12 @@ export async function getCart(owner: CartOwner) {
   return formatCart(cart?.items ?? []);
 }
 
+export async function getBuyNowProduct(productId: string) {
+  const product = await prisma.product.findUnique({ where: { id: BigInt(productId) }, select: cartItems.include.product.select });
+  if (!product || !product.isActive) throw new CartError(404, "This product is no longer available.");
+  return { items: [{ product, quantity: 1, lineTotalPaise: product.pricePaise, available: product.stock >= 1 }], subtotalPaise: product.pricePaise };
+}
+
 export async function addItem(owner: CartOwner, productId: bigint, quantity: number) {
   const newToken = "guestToken" in owner && !guestTokenIsValid(owner.guestToken)
     ? randomBytes(32).toString("hex")

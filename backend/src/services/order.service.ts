@@ -6,6 +6,7 @@ import type { placeOrderSchema } from "../lib/order.schema.js";
 import { validateDeliveryAddress } from "../lib/address.schema.js";
 import { shippingEnabled } from "./shiprocket-client.js";
 import type { Parcel } from "../lib/shipping.schema.js";
+import { welcomeDiscountPaise } from "./welcome-offer.js";
 
 type PlaceOrder = z.infer<typeof placeOrderSchema>;
 const orderDetails = {
@@ -41,12 +42,15 @@ export async function placeCodOrder(userId: bigint, email: string, input: PlaceO
     if (!address) throw new CartError(404, "Delivery address not found");
     const addressIssue = validateDeliveryAddress(address);
     if (addressIssue) throw new CartError(400, `${addressIssue} Please add a correct delivery address.`);
-    const cart = await tx.cart.findUnique({ where: { userId }, include: { items: { include: { product: true }, orderBy: { productId: "asc" } } } });
-    if (!cart?.items.length) throw new CartError(400, "Your bag is empty");
-    if (cart.items.length !== input.items.length) throw new CartError(409, "Your bag changed. Please review checkout again.");
+    const cart = input.buyNow ? null : await tx.cart.findUnique({ where: { userId }, include: { items: { include: { product: true }, orderBy: { productId: "asc" } } } });
+    const directProduct = input.buyNow ? await tx.product.findUnique({ where: { id: BigInt(input.items[0].productId) } }) : null;
+    if (input.buyNow && !directProduct) throw new CartError(404, "This product is no longer available.");
+    const items = input.buyNow && directProduct ? [{ productId: directProduct.id, product: directProduct, quantity: 1 }] : cart?.items ?? [];
+    if (!items.length) throw new CartError(400, "Your bag is empty");
+    if (items.length !== input.items.length) throw new CartError(409, "Your bag changed. Please review checkout again.");
     const expected = new Map(input.items.map((item) => [item.productId, item]));
     let subtotal = 0;
-    for (const item of cart.items) {
+    for (const item of items) {
       const requested = expected.get(item.productId.toString());
       if (!requested || requested.quantity !== item.quantity || requested.pricePaise !== item.product.pricePaise) throw new CartError(409, "Your bag or prices changed. Please review checkout again.");
       if (!item.product.isActive || item.product.stock < item.quantity) throw new CartError(409, `Insufficient stock for ${item.product.name}`);
@@ -55,16 +59,18 @@ export async function placeCodOrder(userId: bigint, email: string, input: PlaceO
       const changed = await tx.product.updateMany({ where: { id: item.productId, isActive: true, stock: { gte: item.quantity }, pricePaise: item.product.pricePaise }, data: { stock: { decrement: item.quantity } } });
       if (changed.count !== 1) throw new CartError(409, `Stock or price changed for ${item.product.name}. Please review checkout again.`);
     }
+    const discount = welcomeDiscountPaise(subtotal);
+    const total = subtotal - discount;
     const order = await tx.order.create({ data: {
       orderNumber, userId, email, customerName: address.fullName, phone: address.phone,
       shippingLine1: address.line1, shippingLine2: address.line2, shippingCity: address.city,
       shippingState: address.state, shippingPostalCode: address.postalCode, shippingCountry: address.country,
-      status: "PENDING", paymentMethod: "COD", subtotalPaise: subtotal, shippingPaise: 0, discountPaise: 0, totalPaise: subtotal,
-      items: { create: cart.items.map((item) => ({ productId: item.productId, productName: item.product.name, productSku: item.product.sku, unitPricePaise: item.product.pricePaise, quantity: item.quantity })) },
-      payments: { create: { method: "COD", status: "PENDING", amountPaise: subtotal, currency: "INR" } },
+      status: "PENDING", paymentMethod: "COD", subtotalPaise: subtotal, shippingPaise: 0, discountPaise: discount, totalPaise: total,
+      items: { create: items.map((item) => ({ productId: item.productId, productName: item.product.name, productSku: item.product.sku, unitPricePaise: item.product.pricePaise, quantity: item.quantity })) },
+      payments: { create: { method: "COD", status: "PENDING", amountPaise: total, currency: "INR" } },
       adminNotification: { create: {} },
     }, include: orderDetails });
-    await tx.cartItem.deleteMany({ where: { cartId: cart.id } });
+    if (cart) await tx.cartItem.deleteMany({ where: { cartId: cart.id } });
     return order;
   });
 }

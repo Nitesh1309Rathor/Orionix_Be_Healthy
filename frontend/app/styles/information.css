@@ -13,7 +13,8 @@
 .account-menu summary::-webkit-details-marker { display: none; }
 .account-menu-panel { position: absolute; top: calc(100% + 8px); right: 0; z-index: 60; width: 235px; padding: 12px; border: 1px solid #dce8df; border-radius: 16px; background: white; color: #173f36; box-shadow: 0 15px 35px #123b352b; }
 .account-menu-panel strong { display: block; padding: 10px; font-size: 13px; }
-.account-menu-panel a, .account-menu-panel button { display: block; width: 100%; padding: 10px; border: 0; border-radius: 8px; background: transparent; color: #173f36; text-align: left; font-size: 14px; }
+.account-menu-panel a, .account-menu-panel button { display: flex; align-items: center; gap: 11px; width: 100%; padding: 10px; border: 0; border-radius: 8px; background: transparent; color: #173f36; text-align: left; font-size: 14px; }
+.account-menu-panel a svg, .account-menu-panel button svg { flex-shrink: 0; color: #328772; }
 .account-menu-panel a:hover, .account-menu-panel button:hover { background: #edf6f0; }
 .account-menu-panel p { padding: 8px; color: #a43f35; font-size: 12px; }
 .bag-icon { display: inline-flex; position: relative; }

@@ -1,10 +1,12 @@
 import { z } from "zod";
 import { validateDeliveryAddress } from "./address.schema.js";
+import { productIdSchema } from "./cart.schema.js";
 
 const requiredText = (max: number) => z.string().trim().min(1).max(max);
 
 export const checkoutPreviewSchema = z.object({
   paymentMethod: z.enum(["COD", "ONLINE"]),
+  buyNowProductId: productIdSchema.optional(),
   customer: z.object({
     name: requiredText(100),
     email: z.string().trim().email().max(254).optional(),

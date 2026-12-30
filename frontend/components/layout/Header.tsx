@@ -1,17 +1,38 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronDown, Headset, Menu, ShoppingBag, UserRound, X } from "lucide-react";
+import { ChevronDown, Headset, LayoutDashboard, LogIn, LogOut, MapPin, Menu, Package, ShoppingBag, UserPlus, UserRound, X } from "lucide-react";
 import { api } from "@/lib/api";
 import { useStoreCategories } from "@/lib/useStoreCategories";
 import { useAuth } from "@/components/auth/AuthProvider";
 
 export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const accountRef = useRef<HTMLDetailsElement>(null);
+  const mobileMenuRef = useRef<HTMLElement>(null);
+  const mobileToggleRef = useRef<HTMLButtonElement>(null);
   const { user, loading, error, signOut } = useAuth();
   const [count, setCount] = useState<number | null>(null);
   const [signOutError, setSignOutError] = useState("");
+  useEffect(() => {
+    function closeOutside(event: PointerEvent) {
+      if (!(event.target instanceof Node)) return;
+      if (accountRef.current?.open && !accountRef.current.contains(event.target)) accountRef.current.open = false;
+      if (!mobileMenuRef.current?.contains(event.target) && !mobileToggleRef.current?.contains(event.target)) setMenuOpen(false);
+    }
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      if (accountRef.current?.open) {
+        accountRef.current.open = false;
+        accountRef.current.querySelector("summary")?.focus();
+      }
+      setMenuOpen(false);
+    }
+    document.addEventListener("pointerdown", closeOutside);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => { document.removeEventListener("pointerdown", closeOutside); document.removeEventListener("keydown", closeOnEscape); };
+  }, []);
   useEffect(() => {
     if (loading || error || user?.role === "ADMIN") { setCount(null); return; }
     let active = true;
@@ -52,12 +73,12 @@ export function Header() {
             ))}
           </nav>
           <div className="nav-actions">
-            <details className="account-menu">
+            <details ref={accountRef} className="account-menu">
               <summary className="nav-account" aria-label="Open account menu"><UserRound size={18} /><span>{user?.name || (loading || error ? "Account" : "Sign in")}</span><ChevronDown size={14} /></summary>
               <div className="account-menu-panel" onClick={(event) => { if ((event.target as HTMLElement).closest("a")) event.currentTarget.closest("details")?.removeAttribute("open"); }}>
                 <strong>Your account</strong>
-                {user ? <><Link href="/account">My profile</Link>{user.role === "ADMIN" ? <Link href="/admin">Admin dashboard</Link> : <><Link href="/account#addresses">Saved addresses</Link><Link href="/orders">My orders</Link></>}<button type="button" onClick={() => void signOut().catch(() => setSignOutError("Could not sign out. Try again."))}>Sign out</button>{signOutError && <p role="alert">{signOutError}</p>}</> : <><Link href="/login">Sign in</Link><Link href="/signup">Create account</Link></>}
-                <Link href="/help-support" className="account-support-link"><Headset size={16} /> Help & support</Link>
+                {user ? <><Link href="/account"><UserRound size={17} aria-hidden="true" /> My profile</Link>{user.role === "ADMIN" ? <Link href="/admin"><LayoutDashboard size={17} aria-hidden="true" /> Admin dashboard</Link> : <><Link href="/account#addresses"><MapPin size={17} aria-hidden="true" /> Saved addresses</Link><Link href="/orders"><Package size={17} aria-hidden="true" /> My orders</Link></>}<button type="button" onClick={() => void signOut().then(() => { if (accountRef.current) accountRef.current.open = false; setSignOutError(""); }).catch(() => setSignOutError("Could not sign out. Try again."))}><LogOut size={17} aria-hidden="true" /> Sign out</button>{signOutError && <p role="alert">{signOutError}</p>}</> : <><Link href="/login"><LogIn size={17} aria-hidden="true" /> Sign in</Link><Link href="/signup"><UserPlus size={17} aria-hidden="true" /> Create account</Link></>}
+                <Link href="/help-support" className="account-support-link"><Headset size={17} aria-hidden="true" /> Help & support</Link>
               </div>
             </details>
             {user?.role !== "ADMIN" && !loading && !error && <><Link href="/cart" className="nav-shop">
@@ -67,6 +88,7 @@ export function Header() {
               <span className="bag-icon"><ShoppingBag size={21} />{count !== null && count > 0 && <span className="bag-badge">{count}</span>}</span>
             </Link></>}
             <button
+              ref={mobileToggleRef}
               className="mobile-toggle"
               onClick={() => setMenuOpen(!menuOpen)}
               aria-label={menuOpen ? "Close menu" : "Open menu"}
@@ -79,6 +101,7 @@ export function Header() {
         </div>
         {menuOpen && (
           <nav
+            ref={mobileMenuRef}
             id="mobile-menu"
             className="mobile-nav"
             aria-label="Mobile navigation"
