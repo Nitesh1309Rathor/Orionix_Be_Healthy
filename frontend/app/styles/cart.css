@@ -1,4 +1,19 @@
 /* Shopping bag */
+.applied-offer { display: grid; gap: 12px; margin-bottom: 18px; }
+.applied-offer-savings { display: flex; align-items: center; gap: 11px; padding: 16px 19px; border: 1px solid #cde7c5; border-radius: 16px; background: linear-gradient(105deg, #e7f6da, #d7eee3); color: #174d38; font-size: 14px; }
+.applied-offer-check { display: grid; flex-shrink: 0; width: 27px; height: 27px; place-items: center; border-radius: 50%; background: #27795b; color: #fff; }
+.applied-offer-sparkle { margin-left: auto; flex-shrink: 0; color: #53a474; }
+.applied-offer-card { padding: 22px; border: 1px solid #dfebe3; border-radius: 20px; background: #fff; box-shadow: 0 8px 24px #153d3008; }
+.applied-offer-title { display: flex; align-items: center; gap: 12px; }
+.applied-offer-icon { display: grid; flex-shrink: 0; width: 42px; height: 42px; place-items: center; border-radius: 13px; background: #e7f5ed; color: #147b5e; }
+.applied-offer-title h2 { margin: 0; color: #123f36; font-size: 18px; font-weight: 700; }
+.applied-offer-title p, .applied-offer-ticket-copy p { margin: 5px 0 0; color: #647d72; font-size: 13px; line-height: 1.5; }
+.applied-offer-ticket { overflow: hidden; margin-top: 17px; border: 1px solid #cfe9dc; border-radius: 15px; background: #f8fdf9; }
+.applied-offer-ticket-copy { padding: 18px; background: linear-gradient(115deg, #f3fbf4, #e9f7f0); }
+.applied-offer-ticket-copy > strong { display: block; margin-top: 8px; color: #104b3c; font-size: 22px; letter-spacing: -.02em; }
+.applied-offer-eyebrow { display: inline-flex; align-items: center; gap: 5px; color: #308968; font-size: 10px; font-weight: 800; letter-spacing: .1em; }
+.applied-offer-ticket-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 17px; border-top: 1px dashed #b6d9c7; color: #527367; font-size: 11px; font-weight: 800; letter-spacing: .08em; }
+.applied-offer-badge { display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; border-radius: 20px; background: #d9f1df; color: #126d4d; font-size: 12px; letter-spacing: 0; }
 .cart-page { padding-bottom: 100px; }
 .cart-page .breadcrumbs { margin-bottom: 28px; }
 .cart-page .cart-intro { margin: 12px 0 34px; }
@@ -101,6 +116,7 @@
 .bag-remove { display: inline-flex; align-items: center; gap: 7px; border: 0; background: transparent; color: #637d70; font-size: 13px; font-weight: 700; cursor: pointer; }
 .bag-remove:hover:not(:disabled) { color: #a45445; }
 .bag-continue { display: inline-flex; align-items: center; gap: 8px; margin-top: 22px; color: #16725e; font-size: 13px; font-weight: 700; }
+.bag-continue-top { margin: 0 0 22px; }
 .bag-summary { position: sticky; top: 100px; overflow: hidden; border: 1px solid #e0eae2; border-radius: 16px; background: #fff; box-shadow: 0 5px 18px #123b350a; }
 .bag-summary h2 { padding: 18px 20px; border-bottom: 1px solid #edf2ee; color: #6a8275; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
 .bag-summary-content { padding: 20px; }

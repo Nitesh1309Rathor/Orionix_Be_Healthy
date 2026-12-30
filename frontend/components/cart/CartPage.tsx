@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, MapPin, ShoppingBag, Tag } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { CartItemCard } from "@/components/cart/CartItemCard";
+import { AppliedOffer, productSavings } from "@/components/cart/AppliedOffer";
 import { buttonVariants } from "@/components/ui/button";
 import { api, formatPrice } from "@/lib/api";
 import type { Cart } from "@/lib/types";
@@ -38,21 +39,22 @@ export function CartPage() {
     const original = item.product.compareAtPaise;
     return total + Math.max(item.product.pricePaise, original ?? 0) * item.quantity;
   }, 0) ?? 0;
-  const savings = cart ? Math.max(0, originalTotal - cart.subtotalPaise) : 0;
+  const savings = cart ? productSavings(cart.items) : 0;
   const unavailable = cart?.items.some((item) => !item.available) ?? false;
 
   return (
     <main className="container cart-page bag-page">
       <div className="breadcrumbs"><Link href="/">Home</Link><span>/</span><span>Your bag</span></div>
+      <Link href="/shop" className="bag-continue bag-continue-top"><ArrowLeft size={16} aria-hidden="true" /> Continue shopping</Link>
       <div className="bag-heading"><div><span className="section-kicker">YOUR EVERYDAY PICKS</span><h1>Your bag<span className="heading-dot">.</span></h1><p>A little care, picked by you.</p></div>{cart && cart.items.length > 0 && <span className="bag-count">{count} {count === 1 ? "item" : "items"}</span>}</div>
       {message && <div className="empty-panel" role="status">{message}</div>}
       {cart && cart.items.length === 0 && <div className="cart-empty"><ShoppingBag size={33} strokeWidth={1.2} /><h2>Your bag is feeling light.</h2><p>Find something for your everyday routine.</p><Link href="/shop" className={buttonVariants()}>Explore products</Link></div>}
       {cart && cart.items.length > 0 && <div className="bag-layout">
         <div className="bag-main">
+          <AppliedOffer savings={savings} />
           <div className="bag-address"><div><MapPin size={19} aria-hidden="true" /><span><strong>Delivery address</strong><small>{user ? "Choose a saved address at checkout" : "Sign in and choose your address at checkout"}</small></span></div><Link href={user ? "/account#addresses" : "/login?next=checkout"}>{user ? "View addresses" : "Sign in"}</Link></div>
           <div className="bag-items-heading"><h2>Items in your bag</h2><span>{count} {count === 1 ? "item" : "items"}</span></div>
           <div className="bag-items">{cart.items.map((item) => <CartItemCard key={item.product.id} item={item} busy={busy} onChange={change} />)}</div>
-          <Link href="/shop" className="bag-continue"><ArrowLeft size={16} /> Continue shopping</Link>
         </div>
         <aside className="bag-summary"><h2>Price details</h2><div className="bag-summary-content">
           <div className="bag-summary-line"><span>{savings > 0 ? "Original price" : "Items subtotal"} ({count} {count === 1 ? "item" : "items"})</span><span>{formatPrice(savings > 0 ? originalTotal : cart.subtotalPaise)}</span></div>
@@ -61,11 +63,10 @@ export function CartPage() {
           <div className="bag-summary-line bag-summary-total"><strong>Total amount</strong><strong>{formatPrice(cart.subtotalPaise)}</strong></div>
           {savings > 0 && <div className="bag-savings"><Tag size={16} aria-hidden="true" /> You save {formatPrice(savings)} on these items</div>}
           {unavailable && <p className="bag-summary-warning">Update unavailable items before placing an order.</p>}
-          <Link href="/checkout" className={`${buttonVariants({ size: "lg" })} bag-checkout`}>Continue to checkout</Link>
+          <Link href="/checkout" onClick={() => sessionStorage.removeItem("orionix:buy-now")} className={`${buttonVariants({ size: "lg" })} bag-checkout`}>Continue to checkout</Link>
           <small>Sign in to place your order. Final availability is checked at checkout.</small>
         </div></aside>
       </div>}
-      {(!cart || cart.items.length === 0) && <Link href="/shop" className="section-link cart-back"><ArrowLeft size={16} /> Continue shopping</Link>}
     </main>
   );
 }

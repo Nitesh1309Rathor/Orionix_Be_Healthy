@@ -53,7 +53,7 @@ export const api = {
   orders: () => request<Order[]>("/orders", { cache: "no-store" }),
   order: (orderNumber: string) => request<Order>(`/orders/${encodeURIComponent(orderNumber)}`, { cache: "no-store" }),
   cancelOrder: (orderNumber: string) => request<Order>(`/orders/${encodeURIComponent(orderNumber)}/cancel`, { method: "POST" }),
-  placeCodOrder: (addressId: string, requestId: string, items: { productId: string; quantity: number; pricePaise: number }[]) => request<Order>("/orders", { method: "POST", body: JSON.stringify({ addressId, requestId, items }) }),
+  placeCodOrder: (addressId: string, requestId: string, items: { productId: string; quantity: number; pricePaise: number }[], buyNow = false) => request<Order>("/orders", { method: "POST", body: JSON.stringify({ addressId, requestId, items, ...(buyNow ? { buyNow: true } : {}) }) }),
   adminOrders: () => request<Order[]>("/admin/orders", { cache: "no-store" }),
   adminOrderNotifications: () => request<{ pendingOrders: number; emailConfigured: boolean; emailNeedsReview: number; emailRetrying: number }>("/admin/order-notifications/summary", { cache: "no-store" }),
   updateOrderStatus: (number: string, status: OrderStatus, parcel?: Parcel) => request<Order>(`/admin/orders/${encodeURIComponent(number)}/status`, { method: "PATCH", body: JSON.stringify({ status, parcel }) }),
@@ -91,10 +91,11 @@ export const api = {
   product: (slug: string) => request<Product>(`/products/${encodeURIComponent(slug)}`, { cache: "no-store" }),
   addresses: () => request<Address[]>("/addresses"),
   createAddress: (address: AddressInput) => request<Address>("/addresses", { method: "POST", body: JSON.stringify(address) }),
-  previewCheckout: (address: Address, email: string) => request<CheckoutPreview>("/checkout/preview", {
+  previewCheckout: (address: Address, email: string, buyNowProductId?: string) => request<CheckoutPreview>("/checkout/preview", {
     method: "POST",
     body: JSON.stringify({
       paymentMethod: "COD",
+        ...(buyNowProductId ? { buyNowProductId } : {}),
       customer: { name: address.fullName, phone: address.phone, email },
       address: { line1: address.line1, line2: address.line2 || "", city: address.city, state: address.state, postalCode: address.postalCode, country: address.country },
     }),

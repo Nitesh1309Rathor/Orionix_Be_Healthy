@@ -1,0 +1,7 @@
+# Welcome offer deployment notes
+
+The welcome offer automatically deducts up to ₹50 once per COD order for all customers, including repeat customers. The backend computes and stores the discount, the final COD amount is the order total, and Shiprocket receives the discounted subtotal and total discount. A cart below ₹50 receives at most its subtotal as a discount.
+
+The migration `20261230000000_welcome_offer_prices` adds ₹50 to the current selling price of **every existing product**, including inactive products. It runs only once per database, but it changes real catalogue data. With a ₹50 order-level coupon, a one-unit order keeps its former final price. For multiple units the final total increases by ₹50 for each unit after the first. New products entered after the migration use the selling price entered by the admin and are not automatically increased.
+
+Before production release, back up the database, review current product and original prices (including inactive products), and plan coordinated backend/frontend deployment and migration timing. Applying the migration before the coupon backend is running raises prices without the coupon; deploying the coupon backend before the migration lowers existing final prices. Do not run the migration against production during local testing. Test checkout and Shiprocket separately in a controlled environment; no real shipment was used in development tests.

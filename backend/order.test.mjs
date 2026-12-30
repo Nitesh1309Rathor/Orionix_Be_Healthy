@@ -22,7 +22,7 @@ function fakeDb() {
       payment: { updateMany: async () => ({ count: 1 }) },
       order: {
         findUnique: async () => local.order,
-        create: async ({ data }) => { local.order = { id: 10n, ...data, items: data.items.create, payments: [{ status: "PENDING", method: "COD" }], shipments: [] }; return local.order; },
+        create: async ({ data }) => { local.order = { id: 10n, ...data, items: data.items.create, payments: [data.payments.create], shipments: [] }; return local.order; },
         update: async ({ data }) => { local.order = { ...local.order, ...data }; return local.order; },
       },
     };
@@ -43,7 +43,7 @@ test("COD order uses free delivery, consumes cart once and retries return the sa
   const original = prisma.$transaction; const db = fakeDb(); prisma.$transaction = db.transaction;
   try {
     const first = await placeCodOrder(1n, "test@example.test", input);
-    assert.equal(first.totalPaise, 69800); assert.equal(first.shippingPaise, 0); assert.equal(first.paymentMethod, "COD");
+    assert.equal(first.subtotalPaise, 69800); assert.equal(first.discountPaise, 5000); assert.equal(first.totalPaise, 64800); assert.equal(first.payments[0].amountPaise, 64800); assert.equal(first.shippingPaise, 0); assert.equal(first.paymentMethod, "COD");
     assert.equal(db.state.stock, 3); assert.equal(db.state.cart.length, 0);
     const retry = await placeCodOrder(1n, "test@example.test", input);
     assert.equal(retry.orderNumber, first.orderNumber); assert.equal(db.state.stock, 3);
@@ -80,7 +80,8 @@ test("customer order lookup is scoped to the signed-in user", async () => {
 });
 
 test("only the owner can cancel an unshipped COD order and stock is restored once", async () => {
-  const original = prisma.$transaction; const db = fakeDb(); prisma.$transaction = db.transaction;
+  const original = prisma.$transaction; const originalFind = prisma.order.findFirst; const db = fakeDb(); prisma.$transaction = db.transaction;
+  prisma.order.findFirst = async ({ where }) => db.state.order?.userId === where.userId && db.state.order?.orderNumber === where.orderNumber ? db.state.order : null;
   try {
     const order = await placeCodOrder(1n, "test@example.test", input);
     await updateOrderStatus(order.orderNumber, "CONFIRMED");
@@ -90,7 +91,7 @@ test("only the owner can cancel an unshipped COD order and stock is restored onc
     await cancelCustomerOrder(1n, order.orderNumber);
     assert.equal(db.state.stock, 5);
     await assert.rejects(updateOrderStatus(order.orderNumber, "SHIPPED"));
-  } finally { prisma.$transaction = original; }
+  } finally { prisma.$transaction = original; prisma.order.findFirst = originalFind; }
 });
 
 test("a customer cannot cancel an order after shipment", async () => {

@@ -40,7 +40,14 @@ test("uses free delivery for valid COD orders", () => {
   assert.equal(result.subtotalPaise, 34900);
   assert.equal(result.orderPlacementEnabled, true);
   assert.equal(result.shippingPaise, 0);
-  assert.equal(result.totalPaise, 34900);
+  assert.equal(result.discountPaise, 5000);
+  assert.equal(result.totalPaise, 29900);
+});
+
+test("applies the welcome offer once per order without making the total negative", () => {
+  assert.equal(buildPreview({ items: [item], subtotalPaise: 69800 }, "COD").totalPaise, 64800);
+  assert.equal(buildPreview({ items: [item], subtotalPaise: 1000 }, "COD").totalPaise, 0);
+  assert.equal(buildPreview({ items: [], subtotalPaise: 0 }, "COD").discountPaise, 0);
 });
 
 test("identifies empty, unavailable, and online-payment cases", () => {

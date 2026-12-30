@@ -8,7 +8,7 @@ import prisma from "../lib/prisma.js";
 export async function place(req: Request, res: Response, next: NextFunction) {
   const input = placeOrderSchema.safeParse(req.body);
   if (!input.success) return res.status(400).json({ message: "Invalid order details" });
-  if (readGuestCartCookie(req)) return res.status(409).json({ message: "Please merge your guest bag from your account before ordering." });
+  if (!input.data.buyNow && readGuestCartCookie(req)) return res.status(409).json({ message: "Please merge your guest bag from your account before ordering." });
   try {
     const user = res.locals.user;
     const order = await orders.placeCodOrder(user.id, user.email, input.data);

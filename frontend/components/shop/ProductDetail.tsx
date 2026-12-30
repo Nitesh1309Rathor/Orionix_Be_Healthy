@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import {
@@ -27,6 +27,8 @@ export function ProductDetail() {
   const [message, setMessage] = useState("Loading product...");
   const [pending, setPending] = useState(false);
   const [notice, setNotice] = useState("");
+  const [inBag, setInBag] = useState(false);
+  const bagRevision = useRef(0);
 
   useEffect(() => {
     let active = true;
@@ -34,6 +36,7 @@ export function ProductDetail() {
     setRelated([]);
     setImageIndex(0);
     setNotice("");
+    setInBag(false);
     setMessage("Loading product...");
 
     api
@@ -41,6 +44,8 @@ export function ProductDetail() {
       .then((data) => {
         if (!active) return;
         setProduct(data);
+        const revision = bagRevision.current;
+        void api.cart().then((cart) => { if (active && bagRevision.current === revision) setInBag(cart.items.some((item) => item.product.id === data.id)); }).catch(() => {});
         setMessage("");
         void loadRelated(data);
       })
@@ -95,10 +100,12 @@ export function ProductDetail() {
 
   async function add() {
     if (!product) return;
+    bagRevision.current += 1;
     setPending(true);
     setNotice("");
     try {
       await api.addToCart(product.id, 1);
+      setInBag(true);
       setNotice("Added to your bag.");
     } catch (error) {
       setNotice(
@@ -209,7 +216,7 @@ export function ProductDetail() {
           )}
 
           {user?.role === "ADMIN" ? <Link href="/admin" className={buttonVariants({ variant: "outline", size: "lg" })}>Manage products</Link> : !authLoading && !authError && <div className="detail-actions">
-            <Button
+            {inBag ? <Link href="/cart" className={`${buttonVariants({ size: "lg" })} detail-bag-added`}><Check size={17} /> View my bag</Link> : <Button
               size="lg"
               onClick={add}
               disabled={pending || product.stock < 1}
@@ -220,12 +227,15 @@ export function ProductDetail() {
                 : product.stock < 1
                   ? "Out of stock"
                   : "Add to bag"}
-            </Button>
+            </Button>}
             <Link
-              href="/cart"
-              className={buttonVariants({ variant: "outline", size: "lg" })}
+              href={`/checkout?buyNow=${encodeURIComponent(product.slug)}`}
+              onClick={() => { sessionStorage.setItem("orionix:buy-now", product.slug); }}
+              aria-disabled={product.stock < 1}
+              tabIndex={product.stock < 1 ? -1 : undefined}
+              className={`${buttonVariants({ variant: "outline", size: "lg" })} ${product.stock < 1 ? "detail-buy-disabled" : ""}`}
             >
-              View bag <ArrowRight size={16} />
+              Buy now <ArrowRight size={16} />
             </Link>
           </div>}
           {notice && (
