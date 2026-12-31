@@ -5,6 +5,7 @@ import * as admin from '../controller/admin-catalogue.controller.js';
 import { maxProductImageBytes, uploadProductImage, uploadReviewImage } from '../controller/product-image.controller.js';
 import * as reviews from '../controller/customer-review.controller.js';
 import * as shipping from '../controller/shipping.controller.js';
+import { adminRecheck, adminReleaseReviewed } from '../controller/phonepe.controller.js';
 
 const adminRouter = Router();
 adminRouter.use(requireAuth, requireAdmin);
@@ -23,6 +24,8 @@ adminRouter.post('/orders/:orderNumber/shipping/sync-cancellation', shipping.syn
 adminRouter.post('/orders/:orderNumber/shipping/reconcile', shipping.reconcile);
 adminRouter.patch('/orders/:orderNumber/status', orders.changeStatus);
 adminRouter.patch('/orders/:orderNumber/payment', orders.collectPayment);
+adminRouter.post('/orders/:orderNumber/payment/recheck', adminRecheck);
+adminRouter.post('/orders/:orderNumber/payment/release-reviewed', adminReleaseReviewed);
 adminRouter.get('/products', admin.listProducts);
 adminRouter.post('/products', admin.createProduct);
 adminRouter.patch('/products/:slug', admin.updateProduct);

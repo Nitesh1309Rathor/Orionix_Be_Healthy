@@ -13,12 +13,15 @@ import healthRouter from "./routes/health.route.js";
 import { config } from "./config/env.js";
 import { listPublic as listPublicReviews } from "./controller/customer-review.controller.js";
 import { webhook as deliveryWebhook } from "./controller/shipping.controller.js";
+import { webhook as phonepeWebhook } from "./controller/phonepe.controller.js";
+import phonepeRouter from "./routes/phonepe.route.js";
 
 const app = express();
 app.disable("x-powered-by");
 if (config.TRUST_PROXY_HOPS > 0) app.set("trust proxy", config.TRUST_PROXY_HOPS);
 // PostgreSQL bigint IDs are returned as strings to avoid losing precision in JavaScript.
 app.set("json replacer", (_key: string, value: unknown) => (typeof value === "bigint" ? value.toString() : value));
+app.post("/api/payments/phonepe/webhook", express.raw({ type: "application/json", limit: "100kb" }), phonepeWebhook);
 app.use(express.json({ limit: "100kb" }));
 app.use(checkOrigin);
 app.post("/api/delivery/updates", deliveryWebhook);
@@ -26,6 +29,7 @@ app.use("/api/auth", authRouter);
 app.use("/api/cart", cartRouter);
 app.use("/api/orders", orderRouter);
 app.use("/api/checkout", checkoutRouter);
+app.use("/api/payments/phonepe", phonepeRouter);
 app.use("/api/addresses", addressRouter);
 app.use("/api/admin", adminRouter);
 app.use("/api/health", healthRouter);

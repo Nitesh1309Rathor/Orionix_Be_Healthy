@@ -101,6 +101,7 @@ export type AddressInput = {
 export type Address = AddressInput & { id: string };
 
 export type CheckoutPreview = {
+  onlineAvailable: boolean;
   items: Cart["items"];
   subtotalPaise: number;
   discountPaise: number;
@@ -139,7 +140,7 @@ export type Order = {
   shippingPaise: number;
   totalPaise: number;
   items: { id: string; productName: string; unitPricePaise: number; quantity: number; product?: { images: { url: string }[] } | null }[];
-  payments: { id: string; status: string; method: string }[];
+  payments: { id: string; status: string; method: string; recoveryReason?: string | null }[];
   shippingJob?: ShippingJob | null;
 };
 
