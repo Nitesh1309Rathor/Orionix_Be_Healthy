@@ -19,6 +19,7 @@
     "db:seed:review-samples": "tsx prisma/seed-review-samples.ts"
   },
   "dependencies": {
+    "@phonepe-pg/pg-sdk-node": "^2.0.6",
     "@prisma/client": "6.19.3",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",

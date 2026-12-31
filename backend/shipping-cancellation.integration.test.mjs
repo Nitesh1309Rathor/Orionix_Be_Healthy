@@ -40,6 +40,10 @@ test('reconciliation restores stock exactly once only for a verified cancelled o
   await prisma.payment.updateMany({ where: { orderId: order.id }, data: { status: 'PAID' } });
   await assert.rejects(reconcileCancelledOrder(channelOrderId), /refund review/);
   assert.equal((await prisma.order.findUniqueOrThrow({ where: { id: order.id } })).status, 'CONFIRMED');
+  const review = await prisma.shippingJob.findUniqueOrThrow({ where: { orderId: order.id } });
+  assert.equal(review.state, 'REVIEW');
+  assert.equal(review.failedStep, 'REFUND_REVIEW');
+  assert.equal(review.nextCheckAt, null);
   assert.equal((await prisma.product.findUniqueOrThrow({ where: { id: product.id } })).stock, 3);
   await prisma.payment.updateMany({ where: { orderId: order.id }, data: { status: 'PENDING' } });
   const calls = await Promise.allSettled([reconcileCancelledOrder(channelOrderId), reconcileCancelledOrder(channelOrderId)]);

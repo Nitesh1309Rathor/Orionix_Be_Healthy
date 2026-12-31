@@ -3,18 +3,27 @@ import { CartError } from "./cart.service.js";
 import { shiprocketCall, shippingEnabled, shippingSettings } from "./shiprocket-client.js";
 import type { Parcel } from "../lib/shipping.schema.js";
 import { Prisma } from "@prisma/client";
-import { reconcileCancelledOrder } from "./shipping-cancellation.js";
+import { reconcileCancelledOrder, RefundReviewError } from "./shipping-cancellation.js";
 
 const minute = 60_000;
 const running = ["CREATING", "ASSIGNING", "PICKING"];
+// These statuses need operational review. Never restock or refund from a shipment scan alone.
+const deliveryExceptions = new Set([8, 9, 10, 12, 14, 23, 24, 25, 40, 41, 44, 45, 46, 47]);
+
+export function canShipOrder(order: { paymentMethod: string; totalPaise: number; payments: { method: string; status: string; provider: string | null; currency: string; amountPaise: number }[] }) {
+  return order.paymentMethod === "COD" || (order.paymentMethod === "ONLINE" && order.payments.some(payment =>
+    payment.method === "ONLINE" && payment.provider === "PHONEPE" && payment.status === "PAID" &&
+    payment.currency === "INR" && payment.amountPaise === order.totalPaise));
+}
 
 export function shippingAvailable() { return shippingEnabled(); }
 
 export async function queueExistingOrder(number: string, parcel: Parcel) {
   if (!shippingEnabled()) throw new CartError(409, "Shiprocket is disabled.");
   try { return await prisma.$transaction(async (tx) => {
-    const order = await tx.order.findUnique({ where: { orderNumber: number }, include: { shippingJob: true } });
+    const order = await tx.order.findUnique({ where: { orderNumber: number }, include: { shippingJob: true, payments: true } });
     if (!order || order.status !== "CONFIRMED") throw new CartError(409, "Only confirmed orders can be booked.");
+    if (!canShipOrder(order)) throw new CartError(409, "Online payment must be verified before booking delivery.");
     if (order.shippingJob) throw new CartError(409, "A shipment already exists for this order.");
     await tx.shippingJob.create({ data: { orderId: order.id, ...parcel } });
   }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable }); }
@@ -39,7 +48,7 @@ export async function retryBooking(number: string) {
 // the saved provider IDs before resuming any side effects.
 export async function reconcileBooking(number: string, awb: string, pickupRequested: boolean) {
   if (!shippingEnabled()) throw new CartError(409, "Shiprocket is disabled.");
-  const job = await prisma.shippingJob.findFirst({ where: { order: { orderNumber: number, status: "CONFIRMED" }, state: "REVIEW" } });
+  const job = await prisma.shippingJob.findFirst({ where: { order: { orderNumber: number, status: "CONFIRMED" }, state: "REVIEW", failedStep: { not: "REFUND_REVIEW" } } });
   if (!job?.shipmentId || !job.providerOrderId) throw new CartError(409, "No saved provider shipment to reconcile. Check Shiprocket first.");
   const result = await shiprocketCall("/courier/track/awb/" + encodeURIComponent(awb));
   const data = (Array.isArray(result) ? result[0] : result).tracking_data;
@@ -49,7 +58,7 @@ export async function reconcileBooking(number: string, awb: string, pickupReques
     throw new CartError(409, "This AWB could not be verified against the saved shipment.");
   }
   const code = Number(data.shipment_status);
-  if (!Number.isInteger(code) || [8, 12, 24, 25, 45].includes(code)) throw new CartError(409, "This shipment requires manual review in Shiprocket.");
+  if (!Number.isInteger(code) || deliveryExceptions.has(code)) throw new CartError(409, "This shipment requires manual review in Shiprocket.");
   const resultUpdate = await prisma.shippingJob.updateMany({ where: { id: job.id, state: "REVIEW" }, data: {
     awb, courier: typeof track.courier_name === "string" ? track.courier_name : null,
     state: code <= 2 && !pickupRequested ? "ASSIGNED" : "PICKUP",
@@ -67,10 +76,14 @@ function identifier(value: unknown) {
   return String(value);
 }
 
-async function advance(id: bigint) {
-  const job = await prisma.shippingJob.findUnique({ where: { id }, include: { order: { include: { items: true } } } });
+export async function advanceShippingJob(id: bigint) {
+  const job = await prisma.shippingJob.findUnique({ where: { id }, include: { order: { include: { items: true, payments: true } } } });
   if (!job) return;
   const phase = job.state;
+  if (!canShipOrder(job.order)) {
+    await prisma.shippingJob.updateMany({ where: { id, state: phase }, data: { state: "REVIEW", failedStep: "PAYMENT_REVIEW", error: "Verify payment before booking delivery." } });
+    return;
+  }
   const transitions: Record<string, string> = { QUEUED: "CREATING", CREATED: "ASSIGNING", ASSIGNED: "PICKING" };
   if (!transitions[phase]) return;
   const claimed = await prisma.shippingJob.updateMany({ where: { id, state: phase, order: { status: "CONFIRMED" } }, data: { state: transitions[phase] } });
@@ -96,8 +109,10 @@ async function advance(id: bigint) {
         order_items: order.items.map(item => ({ name: item.productName, sku: item.productSku || "ITEM-" + item.id, units: item.quantity, selling_price: item.unitPricePaise / 100 })),
         length: job.lengthCm, breadth: job.breadthCm, height: job.heightCm, weight: job.weightKg,
       });
-      if (Number(result.status_code) !== 1) throw new Error("Shiprocket did not confirm order creation.");
-      await prisma.shippingJob.update({ where: { id }, data: { state: "CREATED", providerOrderId: identifier(result.order_id), shipmentId: identifier(result.shipment_id) } });
+      if (Number(result.status_code) !== 1 || String(result.status).toUpperCase() !== "NEW") throw new Error("Shiprocket did not confirm a new order. Check its current status.");
+      // Shiprocket can assign an AWB during creation. Never assign a second one.
+      const awb = result.awb_code ? identifier(result.awb_code) : null;
+      await prisma.shippingJob.update({ where: { id }, data: { state: awb ? "ASSIGNED" : "CREATED", providerOrderId: identifier(result.order_id), shipmentId: identifier(result.shipment_id), awb, courier: result.courier_name || null } });
     } else if (phase === "CREATED") {
       const result = await shiprocketCall("/courier/assign/awb", { shipment_id: Number(identifier(job.shipmentId)) });
       if (Number(result.awb_assign_status) === 0) {
@@ -124,7 +139,7 @@ export function orderStageForShipment(code: number): "SHIPPED" | "DELIVERED" | n
   return [6, 17, 18, 38, 42, 50, 51].includes(code) ? "SHIPPED" : null;
 }
 
-async function syncTracking(id: bigint) {
+export async function syncShippingTracking(id: bigint) {
   const job = await prisma.shippingJob.findUnique({ where: { id } });
   if (!job?.awb || job.state !== "PICKUP") return;
   // Claim the next polling window across all server instances.
@@ -137,6 +152,7 @@ async function syncTracking(id: bigint) {
         await reconcileCancelledOrder(order.orderNumber);
         return;
       } catch (error) {
+        if (error instanceof RefundReviewError) return;
         if (!(error instanceof CartError) || error.status !== 409) console.warn("Shiprocket order cancellation verification failed; tracking will continue.");
       }
     }
@@ -144,14 +160,18 @@ async function syncTracking(id: bigint) {
     const data = (Array.isArray(result) ? result[0] : result).tracking_data;
     const track = data?.shipment_track?.[0];
     const code = Number(data?.shipment_status);
-    if (Number(data?.track_status) !== 1 || !Number.isInteger(code) || !track || String(track.awb_code) !== job.awb) throw new Error("Tracking is not available yet.");
+    if (Number(data?.track_status) !== 1 || !Number.isInteger(code) || !track || String(track.awb_code) !== job.awb ||
+        (job.shipmentId && String(track.shipment_id) !== job.shipmentId) ||
+        (job.providerOrderId && String(track.order_id) !== job.providerOrderId)) throw new Error("Tracking could not be verified.");
     const stage = orderStageForShipment(code);
     await prisma.$transaction(async tx => {
       const updated = await tx.shippingJob.updateMany({ where: { id, state: "PICKUP" }, data: {
-        state: code === 7 ? "DELIVERED" : "PICKUP",
+        state: deliveryExceptions.has(code) ? "REVIEW" : code === 7 ? "DELIVERED" : "PICKUP",
+        failedStep: deliveryExceptions.has(code) ? "DELIVERY_EXCEPTION" : null,
         trackingCode: code, trackingStatus: String(track.current_status || "Tracking updated").slice(0, 100),
         courier: typeof track.courier_name === "string" ? track.courier_name : job.courier,
-        error: null, nextCheckAt: code === 7 ? null : new Date(Date.now() + 15 * minute),
+        error: deliveryExceptions.has(code) ? "Delivery exception. Review the shipment, payment and returned stock before taking action." : null,
+        nextCheckAt: code === 7 || deliveryExceptions.has(code) ? null : new Date(Date.now() + 15 * minute),
       } });
       if (!updated.count) return;
       if (stage === "SHIPPED") await tx.order.updateMany({ where: { id: job.orderId, status: { in: ["CONFIRMED", "PROCESSING"] } }, data: { status: "SHIPPED" } });
@@ -179,9 +199,9 @@ export function startShippingWorker() {
       // Interrupted writes require reconciliation before another attempt.
       await prisma.shippingJob.updateMany({ where: { state: { in: running }, updatedAt: { lt: new Date(Date.now() - 5 * minute) } }, data: { state: "REVIEW", failedStep: "INTERRUPTED", error: "Booking was interrupted. Check Shiprocket before taking further action." } });
       const jobs = await prisma.shippingJob.findMany({ where: { state: { in: ["QUEUED", "CREATED", "ASSIGNED"] } }, select: { id: true }, take: 10 });
-      for (const job of jobs) await advance(job.id);
+      for (const job of jobs) await advanceShippingJob(job.id);
       const due = await prisma.shippingJob.findMany({ where: { state: "PICKUP", nextCheckAt: { lte: new Date() } }, select: { id: true }, take: 30 });
-      for (const job of due) await syncTracking(job.id);
+      for (const job of due) await syncShippingTracking(job.id);
     } catch { console.error("Shiprocket worker could not complete its cycle."); }
     finally { busy = false; }
   }

@@ -1,12 +1,13 @@
 import { getBuyNowProduct, getCart } from "./cart.service.js";
 import type { CartOwner } from "./cart.service.js";
 import { welcomeDiscountPaise } from "./welcome-offer.js";
+import { phonepeEnabled } from "./phonepe.service.js";
 
 type Cart = Awaited<ReturnType<typeof getCart>>;
 type PaymentMethod = "COD" | "ONLINE";
 
 export function buildPreview(cart: Cart, paymentMethod: PaymentMethod) {
-  const discountPaise = paymentMethod === "COD" ? welcomeDiscountPaise(cart.subtotalPaise) : 0;
+  const discountPaise = welcomeDiscountPaise(cart.subtotalPaise);
   const unavailableItems = cart.items
     .filter((item) => !item.available)
     .map((item) => ({
@@ -20,11 +21,13 @@ export function buildPreview(cart: Cart, paymentMethod: PaymentMethod) {
   if (unavailableItems.length > 0) issues.push("CART_ITEMS_UNAVAILABLE");
   if (cart.subtotalPaise > 2147483647) issues.push("CART_TOTAL_TOO_LARGE");
 
-  if (paymentMethod === "ONLINE") issues.push("ONLINE_PAYMENT_NOT_CONFIGURED");
+  if (paymentMethod === "ONLINE" && !phonepeEnabled()) issues.push("ONLINE_PAYMENT_NOT_CONFIGURED");
+  if (paymentMethod === "ONLINE" && cart.subtotalPaise - discountPaise < 100) issues.push("ONLINE_TOTAL_TOO_LOW");
 
   return {
     currency: "INR",
     paymentMethod,
+    onlineAvailable: phonepeEnabled(),
     items: cart.items,
     subtotalPaise: cart.subtotalPaise,
     shippingPaise: 0,

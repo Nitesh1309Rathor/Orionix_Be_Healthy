@@ -22,7 +22,9 @@ export async function place(req: Request, res: Response, next: NextFunction) {
 export async function adminNotificationSummary(_req: Request, res: Response, next: NextFunction) {
   try {
     const [pendingOrders, emailNeedsReview, emailRetrying] = await Promise.all([
-      prisma.order.count({ where: { status: "PENDING" } }),
+      prisma.order.count({ where: { status: "PENDING", OR: [
+        { paymentMethod: "COD" }, { paymentMethod: "ONLINE", payments: { some: { status: "PAID" } } },
+      ] } }),
       prisma.adminOrderNotification.count({ where: { status: "REVIEW" } }),
       prisma.adminOrderNotification.count({ where: { status: "PENDING", lastError: { not: null } } }),
     ]);

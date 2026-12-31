@@ -7,16 +7,20 @@ import { validateDeliveryAddress } from "../lib/address.schema.js";
 import { shippingEnabled } from "./shiprocket-client.js";
 import type { Parcel } from "../lib/shipping.schema.js";
 import { welcomeDiscountPaise } from "./welcome-offer.js";
+import { canShipOrder } from "./shipping.service.js";
 
 type PlaceOrder = z.infer<typeof placeOrderSchema>;
 const orderDetails = {
   items: { include: { product: { select: { images: { take: 1, orderBy: { position: "asc" }, select: { url: true } } } } } },
-  payments: true,
+  payments: { select: { id: true, method: true, status: true, amountPaise: true, currency: true,
+    provider: true, providerOrderId: true, providerPaymentId: true, recoveryReason: true, createdAt: true, updatedAt: true } },
   shipments: true,
   shippingJob: true,
 } as const;
 const customerOrderDetails = {
   ...orderDetails,
+  payments: { select: { id: true, method: true, status: true, amountPaise: true, currency: true,
+    provider: true, providerOrderId: true, providerPaymentId: true, createdAt: true, updatedAt: true } },
   shippingJob: { select: { state: true, awb: true, courier: true, trackingStatus: true } },
 } as const;
 
@@ -30,12 +34,13 @@ async function transaction<T>(work: (tx: Prisma.TransactionClient) => Promise<T>
   throw new Error("Order transaction failed");
 }
 
-export async function placeCodOrder(userId: bigint, email: string, input: PlaceOrder) {
+export async function placeOrder(userId: bigint, email: string, input: PlaceOrder, method: "COD" | "ONLINE") {
   const orderNumber = `ORX-${input.requestId.toUpperCase()}`;
   return transaction(async (tx) => {
     const existing = await tx.order.findUnique({ where: { orderNumber }, include: orderDetails });
     if (existing) {
       if (existing.userId !== userId) throw new CartError(409, "Order request already used");
+      if (existing.paymentMethod !== method) throw new CartError(409, "Order request already used for another payment method.");
       return existing;
     }
     const address = await tx.address.findFirst({ where: { id: BigInt(input.addressId), userId } });
@@ -61,18 +66,24 @@ export async function placeCodOrder(userId: bigint, email: string, input: PlaceO
     }
     const discount = welcomeDiscountPaise(subtotal);
     const total = subtotal - discount;
+    if (method === "ONLINE" && total < 100) throw new CartError(400, "Online payment requires a total of at least ₹1.");
     const order = await tx.order.create({ data: {
       orderNumber, userId, email, customerName: address.fullName, phone: address.phone,
       shippingLine1: address.line1, shippingLine2: address.line2, shippingCity: address.city,
       shippingState: address.state, shippingPostalCode: address.postalCode, shippingCountry: address.country,
-      status: "PENDING", paymentMethod: "COD", subtotalPaise: subtotal, shippingPaise: 0, discountPaise: discount, totalPaise: total,
+      status: "PENDING", paymentMethod: method, buyNow: Boolean(input.buyNow), subtotalPaise: subtotal, shippingPaise: 0, discountPaise: discount, totalPaise: total,
       items: { create: items.map((item) => ({ productId: item.productId, productName: item.product.name, productSku: item.product.sku, unitPricePaise: item.product.pricePaise, quantity: item.quantity })) },
-      payments: { create: { method: "COD", status: "PENDING", amountPaise: total, currency: "INR" } },
-      adminNotification: { create: {} },
+      payments: { create: { method, status: "PENDING", amountPaise: total, currency: "INR",
+        ...(method === "ONLINE" ? { provider: "PHONEPE", providerOrderId: input.requestId, nextCheckAt: new Date(Date.now() + 22_000) } : {}) } },
+      ...(method === "COD" ? { adminNotification: { create: {} } } : {}),
     }, include: orderDetails });
-    if (cart) await tx.cartItem.deleteMany({ where: { cartId: cart.id } });
+    if (cart && method === "COD") await tx.cartItem.deleteMany({ where: { cartId: cart.id } });
     return order;
   });
+}
+
+export function placeCodOrder(userId: bigint, email: string, input: PlaceOrder) {
+  return placeOrder(userId, email, input, "COD");
 }
 
 export function listCustomerOrders(userId: bigint) {
@@ -84,9 +95,12 @@ export function getCustomerOrder(userId: bigint, orderNumber: string) {
 export function listAdminOrders() {
   return prisma.order.findMany({ include: orderDetails, orderBy: { createdAt: "desc" } });
 }
+export function getAdminOrder(orderNumber: string) {
+  return prisma.order.findUniqueOrThrow({ where: { orderNumber }, include: orderDetails });
+}
 
 const nextStatuses: Record<string, string[]> = {
-  PENDING: ["CONFIRMED", "SHIPPED", "DELIVERED", "CANCELLED"],
+  PENDING: ["CONFIRMED", "CANCELLED"],
   CONFIRMED: ["SHIPPED", "DELIVERED", "CANCELLED"],
   PROCESSING: ["SHIPPED", "DELIVERED", "CANCELLED"],
   SHIPPED: ["DELIVERED"], DELIVERED: [], CANCELLED: [], RETURNED: [],
@@ -98,6 +112,15 @@ export function updateOrderStatus(orderNumber: string, status: string, customerI
     if (!order || (customerId !== undefined && order.userId !== customerId)) throw new CartError(404, "Order not found");
     if (customerId !== undefined && (status !== "CANCELLED" || order.paymentMethod !== "COD")) throw new CartError(409, "This order cannot be cancelled online");
     if (order.status === status) return order;
+    if (order.shippingJob?.state === "REVIEW" && ["REFUND_REVIEW", "PAYMENT_REVIEW", "DELIVERY_EXCEPTION"].includes(order.shippingJob.failedStep ?? "")) {
+      throw new CartError(409, "Resolve the delivery or payment exception before changing this order.");
+    }
+    if (!canShipOrder(order)) {
+      throw new CartError(409, "Online payment must be verified before changing this order.");
+    }
+    if (order.paymentMethod === "ONLINE" && status === "CANCELLED") {
+      throw new CartError(409, "Paid online orders require a refund before cancellation.");
+    }
     if (shippingEnabled() && status !== "CONFIRMED" && order.status === "PENDING" && status !== "CANCELLED") throw new CartError(409, "Confirm the order to book delivery first.");
     if (!nextStatuses[order.status]?.includes(status)) throw new CartError(409, "This order status change is not allowed");
     if (customerId !== undefined && !["PENDING", "CONFIRMED", "PROCESSING"].includes(order.status)) throw new CartError(409, "This order cannot be cancelled online");

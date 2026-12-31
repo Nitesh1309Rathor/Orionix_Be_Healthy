@@ -229,6 +229,7 @@ model Order {
   shippingCountry    String        @map("shipping_country")
   status             OrderStatus   @default(PENDING)
   paymentMethod      PaymentMethod @map("payment_method")
+  buyNow             Boolean       @default(false) @map("buy_now")
   subtotalPaise      Int           @map("subtotal_paise")
   shippingPaise      Int           @default(0) @map("shipping_paise")
   discountPaise      Int           @default(0) @map("discount_paise")
@@ -297,6 +298,10 @@ model Payment {
   provider          String?
   providerOrderId   String?       @map("provider_order_id")
   providerPaymentId String?       @map("provider_payment_id")
+  checkoutUrl       String?       @map("checkout_url")
+  initiationLeaseUntil DateTime?  @map("initiation_lease_until") @db.Timestamptz(6)
+    recoveryReason    String?       @map("recovery_reason")
+  nextCheckAt       DateTime?     @map("next_check_at") @db.Timestamptz(6)
   createdAt         DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt         DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
   order             Order         @relation(fields: [orderId], references: [id], onDelete: Restrict)
@@ -305,6 +310,7 @@ model Payment {
   @@unique([provider, providerOrderId])
   @@unique([provider, providerPaymentId])
   @@index([orderId])
+  @@index([provider, status, nextCheckAt])
   @@map("payments")
 }
 
